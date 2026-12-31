@@ -98,7 +98,7 @@ export function getDefaultSiteData(): SiteData {
 
   const catering: DynamicCateringSlot[] = CATERING_SLOTS.map((c) => ({
     ...c,
-    photoUrl: DEFAULT_SMALLER_MEAL_PHOTOS[item.id] || '',
+    photoUrl: '',
   }));
 
   return {
