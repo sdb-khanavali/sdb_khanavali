@@ -24,6 +24,7 @@ import {
   Instagram,
   Facebook,
   Mail,
+  ArrowUp,
 } from 'lucide-react';
 import {
   COPY,
@@ -32,6 +33,7 @@ import {
   Language,
 } from '../../data/khanavaliContent';
 import { SiteData } from '../../data/siteStore';
+import { Reveal } from '../ui/Reveal';
 
 interface KhanavaliWebsiteProps {
   lang: Language;
@@ -62,6 +64,21 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
   const [inqNotes, setInqNotes] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
   const [galleryPaused, setGalleryPaused] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Track scroll progress & back-to-top visibility
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
+      setShowScrollTop(scrollTop > 420);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Auto-slide Hero & Gallery photos every 3.5s
   useEffect(() => {
@@ -84,11 +101,18 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
     { href: '#contact', label: t.navContact },
   ];
 
-  const mapsUrl =
-    'https://www.google.com/maps/search/?api=1&query=Shri+Doddabasaveshwara+Khanavali+Infantry+Road+Ballari+Karnataka+583104';
+  const mapsUrl = 'https://share.google/Iw9Hcakzr7gyzf7DC';
 
   return (
     <div className="min-h-screen bg-cream-100 pb-16 text-ink-900 sm:pb-0">
+      {/* Smooth Scroll Progress Bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-leaf-700 via-ghee-400 to-maroon-600 transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       {/* Top Announcement Strip */}
       <div className="bg-leaf-900 px-4 py-2 text-center text-[11px] font-medium tracking-wide text-ghee-400 sm:text-xs">
         {announcementText}
@@ -174,7 +198,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
       {/* HERO SECTION */}
       <section id="home" className="relative overflow-hidden bg-gradient-to-b from-cream-50 to-cream-200/70">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="lg:col-span-6">
+          <div className="animate-fade-up lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-leaf-800/20 bg-leaf-100 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-leaf-800">
               <span className="h-2 w-2 rounded-full bg-leaf-700" />
               {t.heroBadge}
@@ -240,7 +264,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                   }`}
                 />
               ))}
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/35 to-transparent px-5 pb-4 pt-10 text-white">
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/40 to-transparent px-5 pb-4 pt-10 text-white">
                 <p className="text-xs font-semibold sm:text-sm">
                   {lang === 'en'
                     ? REAL_GALLERY[heroSlide].captionEn
@@ -255,7 +279,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                         (prev) => (prev - 1 + REAL_GALLERY.length) % REAL_GALLERY.length
                       )
                     }
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/40"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition hover:scale-110 hover:bg-white/40 active:scale-95"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -263,12 +287,18 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     type="button"
                     aria-label="Next photo"
                     onClick={() => setHeroSlide((prev) => (prev + 1) % REAL_GALLERY.length)}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/40"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition hover:scale-110 hover:bg-white/40 active:scale-95"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
+              {!galleryPaused && (
+                <div
+                  key={heroSlide}
+                  className="animate-slide-progress absolute bottom-0 left-0 h-1 w-full bg-ghee-400"
+                />
+              )}
             </div>
 
             {/* Clickable Thumbnail Strip */}
@@ -363,6 +393,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 <img
                   src={siteData.settings.fullMealPhotoUrl}
                   alt={t.fullMealTitle}
+                  loading="lazy"
                   className="aspect-[4/3] w-full object-contain transition duration-300 group-hover:scale-[1.02]"
                 />
               </button>
@@ -383,40 +414,41 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               </div>
             )}
 
-            {/* Traditional Items Grid */}
+          {/* Traditional Items Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-              {fullMealItems.map((item) => (
-                <div
-                  key={item.id}
-                  className={`flex flex-col justify-between rounded-2xl border border-white/15 bg-leaf-900/60 p-4 transition hover:border-ghee-400/60 ${
-                    !item.available ? 'opacity-50' : ''
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-ghee-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ghee-400">
-                        {!item.available
-                          ? lang === 'en'
-                            ? 'Sold Out'
-                            : 'ಮುಗಿದಿದೆ'
-                          : lang === 'en'
-                          ? item.tagEn
-                          : item.tagKn}
-                      </span>
-                      {item.price ? (
-                        <span className="text-xs font-bold text-ghee-400">{item.price}</span>
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4 text-ghee-400" />
-                      )}
+              {fullMealItems.map((item, idx) => (
+                <Reveal key={item.id} delayMs={idx * 45}>
+                  <div
+                    className={`flex h-full flex-col justify-between rounded-2xl border border-white/15 bg-leaf-900/60 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-ghee-400/60 hover:shadow-lg ${
+                      !item.available ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-ghee-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ghee-400">
+                          {!item.available
+                            ? lang === 'en'
+                              ? 'Sold Out'
+                              : 'ಮುಗಿದಿದೆ'
+                            : lang === 'en'
+                            ? item.tagEn
+                            : item.tagKn}
+                        </span>
+                        {item.price ? (
+                          <span className="text-xs font-bold text-ghee-400">{item.price}</span>
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4 text-ghee-400" />
+                        )}
+                      </div>
+                      <h3 className="mt-2.5 font-serif text-xl font-bold text-white">
+                        {lang === 'en' ? item.nameEn : item.nameKn}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-cream-200/80">
+                        {lang === 'en' ? item.descEn : item.descKn}
+                      </p>
                     </div>
-                    <h3 className="mt-2.5 font-serif text-xl font-bold text-white">
-                      {lang === 'en' ? item.nameEn : item.nameKn}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-cream-200/80">
-                      {lang === 'en' ? item.descEn : item.descKn}
-                    </p>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -430,13 +462,13 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               <p className="mt-1 text-sm text-ink-700">{t.smallerSub}</p>
             </div>
             <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {smallerMeals.map((sm) => (
-                <div
-                  key={sm.id}
-                  className={`flex flex-col overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-sm ${
-                    !sm.available ? 'opacity-55' : ''
-                  }`}
-                >
+              {smallerMeals.map((sm, idx) => (
+                <Reveal key={sm.id} delayMs={idx * 80}>
+                  <div
+                    className={`flex h-full flex-col overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
+                      !sm.available ? 'opacity-55' : ''
+                    }`}
+                  >
                   {sm.photoUrl ? (
                     <button
                       type="button"
@@ -451,6 +483,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                       <img
                         src={sm.photoUrl}
                         alt={lang === 'en' ? sm.nameEn : sm.nameKn}
+                        loading="lazy"
                         className="aspect-[4/3] w-full object-contain transition duration-300 hover:scale-[1.03]"
                       />
                     </button>
@@ -477,7 +510,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                       {lang === 'en' ? sm.descEn : sm.descKn}
                     </p>
                   </div>
-                </div>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -509,11 +543,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {cateringSlots.map((slot) => (
-              <div
-                key={slot.id}
-                className="flex flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-white shadow-md"
-              >
+            {cateringSlots.map((slot, idx) => (
+              <Reveal key={slot.id} delayMs={idx * 80}>
+                <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-white shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                 {slot.photoUrl ? (
                   <button
                     type="button"
@@ -528,6 +560,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     <img
                       src={slot.photoUrl}
                       alt={lang === 'en' ? slot.titleEn : slot.titleKn}
+                      loading="lazy"
                       className="aspect-[4/3] w-full object-contain transition duration-300 hover:scale-[1.03]"
                     />
                   </button>
@@ -553,7 +586,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     {lang === 'en' ? slot.titleEn : slot.titleKn}
                   </h3>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -612,6 +646,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                   <img
                     src={photo.src}
                     alt={cap}
+                    loading="lazy"
                     className="h-60 w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="bg-white/95 px-4 py-3 text-xs font-semibold text-ink-900">
@@ -631,11 +666,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
             {t.reviewsTitle}
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((rev) => (
-              <div
-                key={rev.nameEn}
-                className="flex flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-6 shadow-sm"
-              >
+            {TESTIMONIALS.map((rev, idx) => (
+              <Reveal key={rev.nameEn} delayMs={idx * 80}>
+                <div className="flex h-full flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div>
                   <div className="flex items-center justify-between">
                     <Quote className="h-5 w-5 text-ghee-500" />
@@ -657,7 +690,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     {lang === 'en' ? rev.roleEn : rev.roleKn}
                   </p>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -671,6 +705,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               <img
                 src="/images/reception.jpg"
                 alt="SDB Khanavali Reception & Heritage Frames"
+                loading="lazy"
                 className="h-80 w-full object-cover"
               />
             </div>
@@ -748,9 +783,12 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                   <p className="text-xs font-bold uppercase tracking-wider text-ink-500">
                     {t.phoneLabel}
                   </p>
-                  <p className="mt-0.5 font-serif text-2xl font-bold text-maroon-600">
+                  <a
+                    href="tel:+917411768869"
+                    className="mt-0.5 block font-sans text-xl font-bold tracking-wide text-maroon-600 hover:underline"
+                  >
                     +91 74117 68869
-                  </p>
+                  </a>
                 </div>
               </div>
 
@@ -920,6 +958,27 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               )}
             </form>
           </div>
+
+          {/* Embedded Interactive Google Map (Exact Pin: Shri Doddabasaveshwara Khanavali) */}
+          <div className="relative mt-8 overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-200 shadow-md">
+            <iframe
+              title="Shri Doddabasaveshwara Khanavali — Devi Nagar, Infantry Road, Ballari"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3851.100352765733!2d76.9059271!3d15.152832500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb7130064ab8a69%3A0x99406cbd250470c7!2sShri%20Doddabasaveshwara%20Khanavali!5e0!3m2!1sen!2sin!4v1798744926713!5m2!1sen!2sin"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-72 w-full border-0 sm:h-80"
+            />
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-leaf-800 px-4 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-leaf-700"
+            >
+              <MapPin className="h-3.5 w-3.5 text-ghee-400" />
+              {t.ctaDirections}
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
         </div>
       </section>
 
@@ -940,6 +999,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           <div className="flex flex-col items-center gap-2 sm:items-end">
             <p className="text-xs text-cream-200/75">
               {t.addressValue} • +91 74117 68869 • sdbkhanavali@gmail.com
+            </p>
+            <p className="text-[11px] text-cream-200/55">
+              © {new Date().getFullYear()} {t.brand}. {lang === 'en' ? 'All rights reserved.' : 'ಎಲ್ಲಾ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.'}
             </p>
             <div className="flex items-center gap-3">
               <a
@@ -986,13 +1048,27 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
         </a>
       </div>
 
+      {/* Floating Smooth Back-to-Top Button */}
+      <button
+        type="button"
+        aria-label="Back to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className={`fixed bottom-20 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-ghee-500/40 bg-leaf-800 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-leaf-700 sm:bottom-6 ${
+          showScrollTop
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-4 opacity-0'
+        }`}
+      >
+        <ArrowUp className="h-5 w-5 text-ghee-400" />
+      </button>
+
       {/* Lightbox Modal for Real Photos */}
       {lightboxImg && (
         <div
           onClick={() => setLightboxImg(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         >
-          <div className="max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+          <div className="animate-scale-in max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl">
             <img
               src={lightboxImg.src}
               alt={lightboxImg.caption}

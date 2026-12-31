@@ -61,6 +61,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [offerTitle, setOfferTitle] = useState('');
   const [offerTitleKn, setOfferTitleKn] = useState('');
   const [offerDetails, setOfferDetails] = useState('');
+  const [offerDetailsKn, setOfferDetailsKn] = useState('');
   const [offerBadge, setOfferBadge] = useState('Limited Offer');
   const [offerExpiry, setOfferExpiry] = useState('');
 
@@ -108,7 +109,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       titleEn: offerTitle.trim(),
       titleKn: offerTitleKn.trim() || offerTitle.trim(),
       detailsEn: offerDetails.trim() || 'Available for Dine-in & Takeaway.',
-      detailsKn: offerDetails.trim() || 'ಡೈನ್-ಇನ್ ಮತ್ತು ಪಾರ್ಸೆಲ್‌ಗೆ ಲಭ್ಯವಿದೆ.',
+      detailsKn: offerDetailsKn.trim() || offerDetails.trim() || 'ಡೈನ್-ಇನ್ ಮತ್ತು ಪಾರ್ಸೆಲ್‌ಗೆ ಲಭ್ಯವಿದೆ.',
       badge: offerBadge.trim() || 'Special Offer',
       expiresAt: new Date(offerExpiry).toISOString(),
     };
@@ -117,6 +118,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setOfferTitle('');
     setOfferTitleKn('');
     setOfferDetails('');
+    setOfferDetailsKn('');
     setOfferExpiry('');
   };
 
@@ -379,7 +381,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={2}
                 value={offerDetails}
                 onChange={(e) => setOfferDetails(e.target.value)}
-                placeholder="Offer description..."
+                placeholder="Offer description (English)..."
+                className="w-full rounded-xl border border-ink-900/15 bg-cream-50 p-3 text-sm focus:border-leaf-800 focus:outline-none"
+              />
+              <textarea
+                rows={2}
+                value={offerDetailsKn}
+                onChange={(e) => setOfferDetailsKn(e.target.value)}
+                placeholder="Offer description in Kannada (optional)..."
                 className="w-full rounded-xl border border-ink-900/15 bg-cream-50 p-3 text-sm focus:border-leaf-800 focus:outline-none"
               />
               <div>

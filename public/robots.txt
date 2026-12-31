@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /#/admin
+
+Sitemap: https://sdb-khanavali.sdbkhanavali.workers.dev/sitemap.xml

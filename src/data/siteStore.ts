@@ -337,9 +337,18 @@ async function compressImageToDataUrl(file: File): Promise<string> {
   });
 }
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
 export async function uploadPhotoFile(file: File, folder: string): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error('Only JPG, PNG, or WebP images are allowed.');
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error('Image must be smaller than 5 MB.');
+  }
   if (isSupabaseConfigured && supabase) {
-    const ext = file.name.split('.').pop() || 'jpg';
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error } = await supabase.storage.from('sdb-media').upload(path, file, {
       upsert: true,
