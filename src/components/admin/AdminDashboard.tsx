@@ -458,7 +458,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <img
                     src={siteData.settings.fullMealPhotoUrl}
                     alt="Full Banana Leaf Meal"
-                    className="h-36 w-52 rounded-2xl object-cover shadow"
+                    className="h-36 w-52 rounded-2xl bg-cream-50 object-contain shadow"
                   />
                 ) : (
                   <div className="flex h-36 w-52 items-center justify-center rounded-2xl border-2 border-dashed border-ink-900/20 bg-cream-100 text-xs text-ink-500">
@@ -495,7 +495,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <img
                           src={item.photoUrl}
                           alt={item.nameEn}
-                          className="h-32 w-full rounded-xl object-cover"
+                          className="h-36 w-full rounded-xl bg-white object-contain"
                         />
                       ) : (
                         <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-white text-xs text-ink-500">
@@ -535,7 +535,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <img
                           src={slot.photoUrl}
                           alt={slot.titleEn}
-                          className="h-36 w-full rounded-xl object-cover"
+                          className="h-36 w-full rounded-xl bg-white object-contain"
                         />
                       ) : (
                         <div className="flex h-36 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-white text-xs text-ink-500">

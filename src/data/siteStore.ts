@@ -60,6 +60,13 @@ const LOCAL_STORAGE_KEY = 'sdb_khanavali_site_data_v1';
 const LOCAL_ADMIN_HASH =
   'bf018762deb2c71c2103b7090e67a5a330153381f6e682db9786a1295d94c7d8'; // SHA-256 of "Sdb@Ballari2026!"
 
+const DEFAULT_SMALLER_MEAL_PHOTOS: Record<string, string> = {
+  'sm-roti': '/images/jolada-roti-palya.jpg',
+  'sm-chapathi': '/images/chapathi-palya.jpg',
+  'sm-holige': '/images/holige-ghee.jpg',
+};
+const DEFAULT_FULL_MEAL_PHOTO = '/images/full-banana-leaf-meal.jpg';
+
 export function getDefaultSiteData(): SiteData {
   const fullItems: DynamicMenuItem[] = FULL_MEAL_ITEMS.map((item) => ({
     id: item.id,
@@ -72,7 +79,7 @@ export function getDefaultSiteData(): SiteData {
     tagKn: item.tagKn,
     price: '',
     available: true,
-    photoUrl: '',
+    photoUrl: DEFAULT_SMALLER_MEAL_PHOTOS[item.id] || '',
   }));
 
   const smallItems: DynamicMenuItem[] = SMALLER_MEALS.map((item) => ({
@@ -86,12 +93,12 @@ export function getDefaultSiteData(): SiteData {
     tagKn: 'ಲಘು ಊಟ',
     price: '',
     available: true,
-    photoUrl: '',
+    photoUrl: DEFAULT_SMALLER_MEAL_PHOTOS[item.id] || '',
   }));
 
   const catering: DynamicCateringSlot[] = CATERING_SLOTS.map((c) => ({
     ...c,
-    photoUrl: '',
+    photoUrl: DEFAULT_SMALLER_MEAL_PHOTOS[item.id] || '',
   }));
 
   return {
@@ -99,7 +106,7 @@ export function getDefaultSiteData(): SiteData {
     cateringSlots: catering,
     offers: [],
     settings: {
-      fullMealPhotoUrl: '',
+      fullMealPhotoUrl: DEFAULT_FULL_MEAL_PHOTO,
       announcementEn: COPY.en.announcement,
       announcementKn: COPY.kn.announcement,
       hoursEn: COPY.en.hoursValue,
@@ -150,7 +157,7 @@ export async function loadSiteData(): Promise<SiteData> {
               tagKn: r.tag_kn || '',
               price: r.price || '',
               available: r.available ?? true,
-              photoUrl: r.photo_url || '',
+              photoUrl: r.photo_url || DEFAULT_SMALLER_MEAL_PHOTOS[r.id] || '',
             }))
           : fallback.menuItems;
 
@@ -164,7 +171,7 @@ export async function loadSiteData(): Promise<SiteData> {
               capacityKn: r.capacity_kn,
               promptEn: 'Past Catering Photo',
               promptKn: 'ಕೇಟರಿಂಗ್ ಫೋಟೋ',
-              photoUrl: r.photo_url || '',
+              photoUrl: r.photo_url || DEFAULT_SMALLER_MEAL_PHOTOS[r.id] || '',
             }))
           : fallback.cateringSlots;
 
@@ -182,7 +189,7 @@ export async function loadSiteData(): Promise<SiteData> {
 
       const settings: SiteSettings = setRes.data
         ? {
-            fullMealPhotoUrl: setRes.data.full_meal_photo_url || '',
+            fullMealPhotoUrl: setRes.data.full_meal_photo_url || DEFAULT_FULL_MEAL_PHOTO,
             announcementEn: setRes.data.announcement_en || fallback.settings.announcementEn,
             announcementKn: setRes.data.announcement_kn || fallback.settings.announcementKn,
             hoursEn: setRes.data.hours_en || fallback.settings.hoursEn,

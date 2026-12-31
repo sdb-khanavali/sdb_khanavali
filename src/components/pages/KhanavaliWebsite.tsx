@@ -350,13 +350,22 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           {/* Dedicated Photo Space or Uploaded Full Banana Leaf Meal Photo */}
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {siteData.settings.fullMealPhotoUrl ? (
-              <div className="overflow-hidden rounded-3xl border-4 border-white/20 shadow-xl lg:col-span-5">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxImg({
+                    src: siteData.settings.fullMealPhotoUrl,
+                    caption: t.fullMealTitle,
+                  })
+                }
+                className="group relative flex items-center justify-center overflow-hidden rounded-3xl border-4 border-white/25 bg-leaf-900/60 shadow-xl lg:col-span-5"
+              >
                 <img
                   src={siteData.settings.fullMealPhotoUrl}
                   alt={t.fullMealTitle}
-                  className="h-full min-h-[280px] w-full object-cover"
+                  className="aspect-[4/3] w-full object-contain transition duration-300 group-hover:scale-[1.02]"
                 />
-              </div>
+              </button>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-ghee-400/50 bg-leaf-900/50 p-8 text-center lg:col-span-5">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ghee-500/20 text-ghee-400">
@@ -429,11 +438,22 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                   }`}
                 >
                   {sm.photoUrl ? (
-                    <img
-                      src={sm.photoUrl}
-                      alt={lang === 'en' ? sm.nameEn : sm.nameKn}
-                      className="h-44 w-full object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImg({
+                          src: sm.photoUrl,
+                          caption: lang === 'en' ? sm.nameEn : sm.nameKn,
+                        })
+                      }
+                      className="overflow-hidden border-b border-ink-900/10 bg-cream-50"
+                    >
+                      <img
+                        src={sm.photoUrl}
+                        alt={lang === 'en' ? sm.nameEn : sm.nameKn}
+                        className="aspect-[4/3] w-full object-contain transition duration-300 hover:scale-[1.03]"
+                      />
+                    </button>
                   ) : (
                     <div className="flex h-40 flex-col items-center justify-center border-b-2 border-dashed border-ink-900/15 bg-cream-200/60 p-4 text-center">
                       <Camera className="h-7 w-7 text-maroon-600/70" />
@@ -495,11 +515,22 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 className="flex flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-white shadow-md"
               >
                 {slot.photoUrl ? (
-                  <img
-                    src={slot.photoUrl}
-                    alt={lang === 'en' ? slot.titleEn : slot.titleKn}
-                    className="h-56 w-full object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImg({
+                        src: slot.photoUrl,
+                        caption: lang === 'en' ? slot.titleEn : slot.titleKn,
+                      })
+                    }
+                    className="overflow-hidden border-b border-ink-900/10 bg-cream-50"
+                  >
+                    <img
+                      src={slot.photoUrl}
+                      alt={lang === 'en' ? slot.titleEn : slot.titleKn}
+                      className="aspect-[4/3] w-full object-contain transition duration-300 hover:scale-[1.03]"
+                    />
+                  </button>
                 ) : (
                   <div className="flex h-56 flex-col items-center justify-center border-b-2 border-dashed border-maroon-600/25 bg-cream-100 p-6 text-center">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-maroon-600/10 text-maroon-600">
