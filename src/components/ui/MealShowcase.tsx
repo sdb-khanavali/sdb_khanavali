@@ -6,42 +6,47 @@ import type { Photo } from './PhotoViewer';
 interface ShowcaseProps {
   photos: Photo[];
   lang: Language;
+  viewerOpen: boolean;
   onOpen: (index: number) => void;
   onMealError: () => void;
 }
 
-export function MealShowcase({ photos, lang, onOpen, onMealError }: ShowcaseProps) {
+export function MealShowcase({ photos, lang, viewerOpen, onOpen, onMealError }: ShowcaseProps) {
   const t = COPY[lang];
   const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const advancing = playing && !viewerOpen && photos.length > 1;
   const current = photos[slide];
   const choose = (index: number) => {
-    setPlaying(false);
     setSlide((index + photos.length) % photos.length);
   };
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setSlide(i => (i + 1) % photos.length), 3500);
-    return () => window.clearInterval(timer);
-  }, [playing, photos.length]);
+    if (!advancing) return;
+    const timer = window.setTimeout(() => setSlide((slide + 1) % photos.length), 3500);
+    return () => window.clearTimeout(timer);
+  }, [advancing, slide, photos.length]);
 
   const control = 'grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/40 hover:bg-leaf-800';
   return (
     <div className="min-w-0 lg:col-span-6">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-white bg-leaf-900 shadow-xl">
         <button
-          className="block h-full w-full"
-          onClick={() => { setPlaying(false); onOpen(slide); }}
+          className="relative block h-full w-full"
+          onClick={() => onOpen(slide)}
         >
-          <img
-            key={current.src}
-            src={current.src}
-            onError={slide === 0 ? onMealError : undefined}
-            fetchPriority="high"
-            alt={current.caption}
-            className="h-full w-full object-cover"
-          />
+          {photos.map((photo, i) => (
+            <img
+              key={photo.src}
+              src={photo.src}
+              onError={i === 0 ? onMealError : undefined}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              alt={i === slide ? photo.caption : ''}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                i === slide ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
         </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 to-transparent px-3 pb-3 pt-12 text-white sm:px-5 sm:pb-5">
           <p className="self-center text-xs font-semibold sm:text-sm">{current.caption}</p>
@@ -57,7 +62,7 @@ export function MealShowcase({ photos, lang, onOpen, onMealError }: ShowcaseProp
             </button>
           </div>
         </div>
-        {playing && <div key={slide} className="animate-slide-progress absolute bottom-0 left-0 h-1 w-full bg-ghee-400" />}
+        {advancing && <div key={slide} className="animate-slide-progress absolute bottom-0 left-0 h-1 w-full bg-ghee-400" />}
       </div>
       <div className="mt-3 grid grid-cols-7 gap-1.5 sm:gap-2">
         {photos.map((photo, i) => (

@@ -164,6 +164,14 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
 
   return (
     <div className="min-h-screen bg-cream-100 pb-16 text-ink-900 sm:pb-0">
+      <div aria-hidden="true" className="site-intro pointer-events-none fixed inset-0 z-[60] grid place-content-center justify-items-center gap-4 bg-cream-100">
+        <div className="relative rounded-full bg-white p-2 shadow-lg">
+          <img src="/images/logo.jpg?v=3" alt="" className="h-24 w-24 rounded-full object-cover" />
+          <span className="absolute inset-0 animate-spin rounded-full border-2 border-ghee-500/25 border-t-ghee-500 border-r-ghee-500" />
+        </div>
+        <span className="font-serif text-2xl font-bold text-leaf-800">{t.brandShort}</span>
+      </div>
+
       {/* Smooth Scroll Progress Bar */}
       <div className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-1 bg-transparent">
         <div
@@ -302,6 +310,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           <MealShowcase
             photos={showcase}
             lang={lang}
+            viewerOpen={viewer !== null}
             onOpen={start => setViewer({ photos: showcase, start })}
             onMealError={() => setFailedMealPhoto(requestedPhoto)}
           />

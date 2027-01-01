@@ -29,6 +29,23 @@
   }
 }
 
+/* The homepage stays usable even if animations or images are disabled. */
+.site-intro {
+  visibility: hidden;
+  animation: welcome 1.05s ease-out;
+}
+
+@keyframes welcome {
+  0%, 55% {
+    visibility: visible;
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;
