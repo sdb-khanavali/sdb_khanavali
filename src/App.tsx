@@ -5,7 +5,7 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { Language } from './data/khanavaliContent';
 import {
   checkAdminSession,
-  getDefaultSiteData,
+  getInitialCachedSiteData,
   loadSiteData,
   pruneExpiredOffers,
   SiteData,
@@ -19,7 +19,7 @@ function isHiddenAdminUrl(): boolean {
 
 export function App() {
   const [lang, setLang] = useState<Language>('en');
-  const [siteData, setSiteData] = useState<SiteData>(() => getDefaultSiteData());
+  const [siteData, setSiteData] = useState<SiteData>(() => getInitialCachedSiteData());
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isHiddenAdminUrl());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 

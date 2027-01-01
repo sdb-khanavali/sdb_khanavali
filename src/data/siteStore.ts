@@ -61,11 +61,28 @@ const LOCAL_ADMIN_HASH =
   'bf018762deb2c71c2103b7090e67a5a330153381f6e682db9786a1295d94c7d8'; // SHA-256 of "Sdb@Ballari2026!"
 
 const DEFAULT_SMALLER_MEAL_PHOTOS: Record<string, string> = {
-  'sm-roti': '/images/jolada-roti-palya.jpg',
   'sm-chapathi': '/images/chapathi-palya.jpg',
   'sm-holige': '/images/holige-ghee.jpg',
 };
 const DEFAULT_FULL_MEAL_PHOTO = '/images/full-banana-leaf-meal.jpg';
+
+export function getInitialCachedSiteData(): SiteData {
+  const fallback = getDefaultSiteData();
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as SiteData;
+    const { active } = pruneExpiredOffers(parsed.offers || []);
+    return {
+      menuItems: parsed.menuItems?.length ? parsed.menuItems : fallback.menuItems,
+      cateringSlots: parsed.cateringSlots?.length ? parsed.cateringSlots : fallback.cateringSlots,
+      offers: active,
+      settings: { ...fallback.settings, ...(parsed.settings || {}) },
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 export function getDefaultSiteData(): SiteData {
   const fullItems: DynamicMenuItem[] = FULL_MEAL_ITEMS.map((item) => ({
@@ -197,7 +214,13 @@ export async function loadSiteData(): Promise<SiteData> {
           }
         : fallback.settings;
 
-      return { menuItems, cateringSlots, offers: active, settings };
+      const finalData: SiteData = { menuItems, cateringSlots, offers: active, settings };
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(finalData));
+      } catch {
+        // ignore storage quota errors
+      }
+      return finalData;
     } catch {
       return fallback;
     }
