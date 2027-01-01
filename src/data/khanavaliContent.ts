@@ -154,36 +154,79 @@ export const REAL_GALLERY = [
   { src: '/images/reception.jpg', captionEn: 'Welcome Desk & Takeaway Counter', captionKn: 'ಸ್ವಾಗತ ಮತ್ತು ಪಾರ್ಸೆಲ್ ಕೌಂಟರ್' },
 ];
 
-export const TESTIMONIALS = [
+export const GOOGLE_RATING = {
+  score: '5.0',
+  totalReviews: 3,
+  mapsUrl: 'https://share.google/Iw9Hcakzr7gyzf7DC',
+};
+
+export const GOOGLE_REVIEWS = [
   {
-    nameEn: 'Raghavendra Kulkarni',
-    nameKn: 'ರಾಘವೇಂದ್ರ ಕುಲಕರ್ಣಿ',
-    roleEn: 'Family Diner • Ballari',
-    roleKn: 'ಕುಟುಂಬ ಗ್ರಾಹಕರು • ಬಳ್ಳಾರಿ',
-    quoteEn:
-      'True North Karnataka taste! The jolada roti is soft, the ennegayi brinjal curry is authentic, and the holige with pure ghee feels just like home.',
-    quoteKn:
-      'ಅಸಲಿ ಉತ್ತರ ಕರ್ನಾಟಕದ ರುಚಿ! ಮೃದುವಾದ ಜೋಳದ ರೊಟ್ಟಿ, ಎಣ್ಣೆಗಾಯಿ ಪಲ್ಯ ಮತ್ತು ತುಪ್ಪದ ಹೋಳಿಗೆ ಮನೆಯ ಊಟದಂತೆಯೇ ಇದೆ.',
+    id: 'rev-chandu',
+    author: 'Chandu Gowda',
+    badgeEn: 'Google Local Guide • 5 reviews',
+    badgeKn: 'ಗೂಗಲ್ ಲೋಕಲ್ ಗೈಡ್ • 5 ವಿಮರ್ಶೆಗಳು',
+    timeEn: '2 weeks ago',
+    timeKn: '2 ವಾರಗಳ ಹಿಂದೆ',
+    rating: 5,
+    quoteEn: 'Healthy food',
+    quoteKn: 'ಆರೋಗ್ಯಕರ ಆಹಾರ (Healthy food)',
   },
   {
-    nameEn: 'Deepak & Suma Patil',
-    nameKn: 'ದೀಪಕ್ ಮತ್ತು ಸುಮಾ ಪಾಟೀಲ್',
-    roleEn: 'Catering Clients',
-    roleKn: 'ಕೇಟರಿಂಗ್ ಗ್ರಾಹಕರು',
-    quoteEn:
-      'We booked SDB Khanavali catering for our Griha Pravesha of 80 guests. Every guest praised the hot rotis, kalu, rasam, and spotless service.',
-    quoteKn:
-      'ನಮ್ಮ ಗೃಹಪ್ರವೇಶದ 80 ಅತಿಥಿಗಳಿಗೆ ಎಸ್‌ಡಿಬಿ ಖಾನಾವಳಿಯಿಂದ ಕೇಟರಿಂಗ್ ಮಾಡಿಸಿದ್ದೆವು. ಪ್ರತಿಯೊಬ್ಬರೂ ಊಟದ ರುಚಿ ಮತ್ತು ಸೇವೆಯನ್ನು ಮೆಚ್ಚಿದರು.',
+    id: 'rev-manjunatha',
+    author: 'Manjunatha Manju',
+    badgeEn: 'Verified Google Review',
+    badgeKn: 'ದೃಢೀಕೃತ ಗೂಗಲ್ ವಿಮರ್ಶೆ',
+    timeEn: '3 weeks ago',
+    timeKn: '3 ವಾರಗಳ ಹಿಂದೆ',
+    rating: 5,
+    quoteEn: 'Super',
+    quoteKn: 'ಸೂಪರ್ (Super)',
+  },
+];
+
+export const FAQS = [
+  {
+    id: 'faq-1',
+    qEn: 'Is Shri Doddabasaveshwara Khanavali 100% Pure Vegetarian?',
+    qKn: 'ಶ್ರೀ ದೊಡ್ಡಬಸವೇಶ್ವರ ಖಾನಾವಳಿ 100% ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿಯೇ?',
+    aEn: 'Yes, our kitchen is 100% Pure Vegetarian. All meals are prepared in a dedicated hygienic kitchen using traditional family recipes and freshly ground spices.',
+    aKn: 'ಹೌದು, ನಮ್ಮ ಅಡುಗೆಮನೆ 100% ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿಯಾಗಿದೆ. ಎಲ್ಲಾ ಊಟಗಳನ್ನು ಸಾಂಪ್ರದಾಯಿಕ ಕುಟುಂಬ ಪಾಕವಿಧಾನಗಳು ಮತ್ತು ತಾಜಾ ಮಸಾಲೆಗಳಿಂದ ಸ್ವಚ್ಛವಾಗಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ.',
   },
   {
-    nameEn: 'Karthik Reddy',
-    nameKn: 'ಕಾರ್ತಿಕ್ ರೆಡ್ಡಿ',
-    roleEn: 'Working Professional',
-    roleKn: 'ಉದ್ಯೋಗಿ',
-    quoteEn:
-      'My go-to lunch spot on Infantry Road. Clean dining hall, quick friendly service, unlimited wholesome food, and a complimentary water bottle.',
-    quoteKn:
-      'ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆಯಲ್ಲಿ ಮಧ್ಯಾಹ್ನದ ಊಟಕ್ಕೆ ನನ್ನ ನೆಚ್ಚಿನ ಸ್ಥಳ. ಸ್ವಚ್ಛವಾದ ಸಭಾಂಗಣ, ವೇಗವಾದ ಸೇವೆ ಮತ್ತು ತೃಪ್ತಿಕರ ಊಟ.',
+    id: 'faq-2',
+    qEn: 'What is included in the Unlimited Banana Leaf Full Meal?',
+    qKn: 'ಅನಿಯಮಿತ ಬಾಳೆಎಲೆ ಪೂರ್ಣ ಊಟದಲ್ಲಿ ಏನೆಲ್ಲಾ ಇರುತ್ತದೆ?',
+    aEn: 'Our Unlimited Full Meal includes Jolada Roti, Fresh Chapathi, Brinjal Curry (Ennegayi), Kalu (sprouted pulses), Lemon Rice, White Rice, Pappu (dal), Rasam, Holige with pure ghee, Papad, Chutney, Chutney Pudi, Pickle, Curd, and one complimentary 500 ml water bottle.',
+    aKn: 'ನಮ್ಮ ಅನಿಯಮಿತ ಪೂರ್ಣ ಊಟದಲ್ಲಿ ಜೋಳದ ರೊಟ್ಟಿ, ತಾಜಾ ಚಪಾತಿ, ಎಣ್ಣೆಗಾಯಿ ಪಲ್ಯ, ಕಾಳು, ಚಿತ್ರಾನ್ನ, ಅನ್ನ, ಬೇಳೆ ಪಪ್ಪು, ರಸಂ, ಶುದ್ಧ ತುಪ್ಪದ ಹೋಳಿಗೆ, ಹಪ್ಪಳ, ಚಟ್ನಿ, ಚಟ್ನಿ ಪುಡಿ, ಉಪ್ಪಿನಕಾಯಿ, ಮೊಸರು ಮತ್ತು ಉಚಿತ 500 ಮಿ.ಲೀ ನೀರಿನ ಬಾಟಲ್ ಒಳಗೊಂಡಿರುತ್ತದೆ.',
+  },
+  {
+    id: 'faq-3',
+    qEn: 'What are your daily opening hours?',
+    qKn: 'ನಿಮ್ಮ ದೈನಂದಿನ ತೆರೆಯುವ ಸಮಯ ಯಾವುದು?',
+    aEn: 'We are open daily from 7:30 AM to 10:00 PM for Dine-in and Takeaway.',
+    aKn: 'ನಾವು ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 7:30 ರಿಂದ ರಾತ್ರಿ 10:00 ರವರೆಗೆ ಡೈನ್-ಇನ್ ಮತ್ತು ಪಾರ್ಸೆಲ್ ಸೇವೆಗೆ ತೆರೆದಿರುತ್ತೇವೆ.',
+  },
+  {
+    id: 'faq-4',
+    qEn: 'Can I order smaller items without buying a Full Meal?',
+    qKn: 'ಪೂರ್ಣ ಊಟವಿಲ್ಲದೆ ಲಘು ಊಟ (ರೊಟ್ಟಿ/ಚಪಾತಿ/ಹೋಳಿಗೆ) ಪಡೆಯಬಹುದೇ?',
+    aEn: 'Yes! You can individually order Jolada Roti with Palya, Chapathi with Palya, or Holige with Pure Ghee without purchasing a full meal.',
+    aKn: 'ಹೌದು! ಪೂರ್ಣ ಊಟವಿಲ್ಲದೆ ನೀವು ಜೋಳದ ರೊಟ್ಟಿ ಮತ್ತು ಪಲ್ಯ, ಚಪಾತಿ ಮತ್ತು ಪಲ್ಯ, ಅಥವಾ ತುಪ್ಪದ ಹೋಳಿಗೆಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪಡೆಯಬಹುದು.',
+  },
+  {
+    id: 'faq-5',
+    qEn: 'Do you provide custom catering for weddings and family events?',
+    qKn: 'ಮದುವೆ ಮತ್ತು ಕೌಟುಂಬಿಕ ಸಮಾರಂಭಗಳಿಗೆ ಕೇಟರಿಂಗ್ ಸೇವೆ ಲಭ್ಯವಿದೆಯೇ?',
+    aEn: 'Yes, we provide custom pure-veg North Karnataka & South Indian banana leaf catering for 20 or more guests. Call us at +91 74117 68889 to plan your menu.',
+    aKn: 'ಹೌದು, 20 ಅಥವಾ ಹೆಚ್ಚಿನ ಅತಿಥಿಗಳಿಗೆ ಮದುವೆ, ಗೃಹಪ್ರವೇಶ ಮತ್ತು ಕಚೇರಿ ಸಮಾರಂಭಗಳಿಗೆ ಕಸ್ಟಮ್ ಕೇಟರಿಂಗ್ ಸೇವೆ ಒದಗಿಸುತ್ತೇವೆ. ಮೆನು ಯೋಜಿಸಲು +91 74117 68889 ಗೆ ಕರೆ ಮಾಡಿ.',
+  },
+  {
+    id: 'faq-6',
+    qEn: 'Where are you located in Ballari?',
+    qKn: 'ಬಳ್ಳಾರಿಯಲ್ಲಿ ನಿಮ್ಮ ಖಾನಾವಳಿ ಎಲ್ಲಿದೆ?',
+    aEn: 'We are located on Infantry Road, near Vasavi School, Ballari, Karnataka 583104.',
+    aKn: 'ನಾವು ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆ, ವಾಸವಿ ಶಾಲೆಯ ಹತ್ತಿರ, ಬಳ್ಳಾರಿ, ಕರ್ನಾಟಕ 583104 ರಲ್ಲಿ ನೆಲೆಸಿದ್ದೇವೆ.',
   },
 ];
 
@@ -198,6 +241,8 @@ export const COPY = {
     navMeals: 'Full Meals',
     navCatering: 'Catering',
     navGallery: 'Photos',
+    navReviews: 'Reviews',
+    navFaq: 'FAQ',
     navAbout: 'About',
     navContact: 'Contact',
     heroBadge: 'PURE VEGETARIAN • INFANTRY ROAD, BALLARI',
@@ -223,7 +268,12 @@ export const COPY = {
     cateringCta: 'Call 74117 68889 to Plan Your Menu',
     galleryTitle: 'Inside Our Ballari Khanavali',
     gallerySub: 'Real photographs of our dining hall, open-air veranda, hygienic live kitchen, and welcoming space.',
-    reviewsTitle: 'Loved by Families & Travelers in Ballari',
+    reviewsTitle: 'Real Google Reviews from Our Guests',
+    reviewsSub: 'Rated 5.0 ★ on Google Maps by diners in Ballari',
+    leaveReviewBtn: 'Write a Google Review',
+    viewAllReviewsBtn: 'View All on Google',
+    faqTitle: 'Frequently Asked Questions',
+    faqSub: 'Everything you need to know about our unlimited banana leaf meals, timings, and catering.',
     aboutTitle: 'Rooted in Regional Culinary Heritage',
     aboutP1:
       'Shri Doddabasaveshwara Khanavali (ಸಾಂಪ್ರದಾಯಕ ರುಚಿ ಊಟ) is an authentic South Indian and North Karnataka dining establishment in Ballari dedicated to serving unlimited, traditional banana leaf meals.',
@@ -236,7 +286,7 @@ export const COPY = {
     pillar3: 'Warm Family Service',
     contactTitle: 'Visit Us or Order Takeaway',
     addressLabel: 'Address',
-    addressValue: 'Infantry Road, near Vasavi School, beside Indo America College, Devi Nagar, Ballari, Karnataka 583104',
+    addressValue: 'Infantry Road, near Vasavi School, Ballari, Karnataka 583104',
     hoursLabel: 'Service & Hours',
     hoursValue: 'Open Daily: 7:30 AM – 10:00 PM (Dine-in • Takeaway • Custom Catering)',
     phoneLabel: 'Phone & Catering Desk',
@@ -256,6 +306,8 @@ export const COPY = {
     navMeals: 'ಪೂರ್ಣ ಊಟ',
     navCatering: 'ಕೇಟರಿಂಗ್',
     navGallery: 'ಫೋಟೋಗಳು',
+    navReviews: 'ವಿಮರ್ಶೆಗಳು',
+    navFaq: 'ಪ್ರಶ್ನೋತ್ತರ',
     navAbout: 'ನಮ್ಮ ಬಗ್ಗೆ',
     navContact: 'ಸಂಪರ್ಕಿಸಿ',
     heroBadge: 'ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ • ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆ, ಬಳ್ಳಾರಿ',
@@ -281,7 +333,12 @@ export const COPY = {
     cateringCta: 'ಮೆನು ಯೋಜಿಸಲು ಕರೆ ಮಾಡಿ: 74117 68889',
     galleryTitle: 'ನಮ್ಮ ಬಳ್ಳಾರಿ ಖಾನಾವಳಿಯ ನೋಟ',
     gallerySub: 'ನಮ್ಮ ಭೋಜನ ಸಭಾಂಗಣ, ಹೊರಾಂಗಣ, ಸ್ವಚ್ಛ ಅಡುಗೆಮನೆ ಮತ್ತು ಸ್ವಾಗತ ಕೌಂಟರ್‌ನ ನೈಜ ಚಿತ್ರಗಳು.',
-    reviewsTitle: 'ಬಳ್ಳಾರಿಯ ಕುಟುಂಬಗಳು ಮತ್ತು ಗ್ರಾಹಕರ ಮೆಚ್ಚುಗೆ',
+    reviewsTitle: 'ನಮ್ಮ ಗ್ರಾಹಕರ ನೈಜ ಗೂಗಲ್ ವಿಮರ್ಶೆಗಳು',
+    reviewsSub: 'ಬಳ್ಳಾರಿಯ ಗ್ರಾಹಕರಿಂದ ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ 5.0 ★ ರೇಟಿಂಗ್',
+    leaveReviewBtn: 'ಗೂಗಲ್‌ನಲ್ಲಿ ವಿಮರ್ಶೆ ಬರೆಯಿರಿ',
+    viewAllReviewsBtn: 'ಗೂಗಲ್‌ನಲ್ಲಿ ಎಲ್ಲವನ್ನೂ ನೋಡಿ',
+    faqTitle: 'ಪದೇ ಪದೇ ಕೇಳಲಾಗುವ ಪ್ರಶ್ನೆಗಳು (FAQ)',
+    faqSub: 'ನಮ್ಮ ಅನಿಯಮಿತ ಬಾಳೆಎಲೆ ಊಟ, ಸಮಯ ಮತ್ತು ಕೇಟರಿಂಗ್ ಕುರಿತು ಸಂಪೂರ್ಣ ಮಾಹಿತಿ.',
     aboutTitle: 'ಪ್ರಾದೇಶಿಕ ಆಹಾರ ಪರಂಪರೆಯ ಬೇರುಗಳು',
     aboutP1:
       'ಶ್ರೀ ದೊಡ್ಡಬಸವೇಶ್ವರ ಖಾನಾವಳಿ (ಸಾಂಪ್ರದಾಯಕ ರುಚಿ ಊಟ) ಬಳ್ಳಾರಿಯಲ್ಲಿ ಅನಿಯಮಿತ, ಸಾಂಪ್ರದಾಯಿಕ ಬಾಳೆಎಲೆ ಊಟವನ್ನು ಬಡಿಸುವ ಪ್ರಮುಖ ದಕ್ಷಿಣ ಭಾರತೀಯ ಮತ್ತು ಉತ್ತರ ಕರ್ನಾಟಕ ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ಖಾನಾವಳಿಯಾಗಿದೆ.',
@@ -294,7 +351,7 @@ export const COPY = {
     pillar3: 'ಆತ್ಮೀಯ ಕುಟುಂಬ ಸೇವೆ',
     contactTitle: 'ಭೇಟಿ ನೀಡಿ ಅಥವಾ ಪಾರ್ಸೆಲ್ ಪಡೆಯಿರಿ',
     addressLabel: 'ವಿಳಾಸ',
-    addressValue: 'ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆ, ವಾಸವಿ ಶಾಲೆಯ ಹತ್ತಿರ, ಇಂಡೋ ಅಮೇರಿಕಾ ಕಾಲೇಜಿನ ಪಕ್ಕದಲ್ಲಿ, ದೇವಿ ನಗರ, ಬಳ್ಳಾರಿ, ಕರ್ನಾಟಕ 583104',
+    addressValue: 'ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆ, ವಾಸವಿ ಶಾಲೆಯ ಹತ್ತಿರ, ಬಳ್ಳಾರಿ, ಕರ್ನಾಟಕ 583104',
     hoursLabel: 'ಸೇವೆ ಮತ್ತು ಸಮಯ',
     hoursValue: 'ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 7:30 – ರಾತ್ರಿ 10:00 (ಡೈನ್-ಇನ್ • ಟೇಕ್‌ಅವೇ • ಕೇಟರಿಂಗ್)',
     phoneLabel: 'ಫೋನ್ ಮತ್ತು ಕೇಟರಿಂಗ್ ವಿಚಾರಣೆ',

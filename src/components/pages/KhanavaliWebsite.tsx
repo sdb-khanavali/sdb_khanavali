@@ -25,11 +25,14 @@ import {
   Facebook,
   Mail,
   ArrowUp,
+  ChevronDown,
 } from 'lucide-react';
 import {
   COPY,
   REAL_GALLERY,
-  TESTIMONIALS,
+  GOOGLE_RATING,
+  GOOGLE_REVIEWS,
+  FAQS,
   Language,
 } from '../../data/khanavaliContent';
 import { SiteData } from '../../data/siteStore';
@@ -66,6 +69,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
   const [galleryPaused, setGalleryPaused] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [openFaqId, setOpenFaqId] = useState<string | null>('faq-1');
 
   // Track scroll progress & back-to-top visibility
   useEffect(() => {
@@ -97,6 +101,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
     { href: '#meals', label: t.navMeals },
     { href: '#catering', label: t.navCatering },
     { href: '#gallery', label: t.navGallery },
+    { href: '#reviews', label: t.navReviews },
+    { href: '#faq', label: t.navFaq },
     { href: '#about', label: t.navAbout },
     { href: '#contact', label: t.navContact },
   ];
@@ -388,7 +394,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     caption: t.fullMealTitle,
                   })
                 }
-                className="group relative flex items-center justify-center overflow-hidden rounded-3xl border-4 border-white/25 bg-leaf-900/60 shadow-xl lg:col-span-5"
+                className="group relative flex items-center justify-center self-center overflow-hidden rounded-3xl border-4 border-white/25 bg-leaf-900/60 shadow-xl lg:col-span-5"
               >
                 <img
                   src={siteData.settings.fullMealPhotoUrl}
@@ -659,40 +665,92 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="border-t border-ink-900/10 bg-cream-200/40 py-16">
+      {/* REAL GOOGLE REVIEWS */}
+      <section id="reviews" className="border-t border-ink-900/10 bg-cream-200/40 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center font-serif text-3xl font-bold text-ink-900 sm:text-4xl">
-            {t.reviewsTitle}
-          </h2>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((rev, idx) => (
-              <Reveal key={rev.nameEn} delayMs={idx * 80}>
+          <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-ghee-500/25 bg-white p-6 shadow-sm sm:flex-row sm:p-8">
+            <div className="text-center sm:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full bg-leaf-100 px-3 py-1 text-xs font-bold text-leaf-800">
+                <span className="text-ghee-500">★★★★★</span>
+                <span>{GOOGLE_RATING.score} / 5.0 • Google Maps ({GOOGLE_RATING.totalReviews} Reviews)</span>
+              </div>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-ink-900 sm:text-4xl">
+                {t.reviewsTitle}
+              </h2>
+              <p className="mt-1 text-sm text-ink-700">{t.reviewsSub}</p>
+            </div>
+
+            <a
+              href={GOOGLE_RATING.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-leaf-800 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-leaf-700"
+            >
+              <Star className="h-4 w-4 fill-ghee-400 text-ghee-400" />
+              {t.leaveReviewBtn}
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {GOOGLE_REVIEWS.map((rev, idx) => (
+              <Reveal key={rev.id} delayMs={idx * 80}>
                 <div className="flex h-full flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <Quote className="h-5 w-5 text-ghee-500" />
-                    <div className="flex gap-0.5 text-ghee-500">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                      ))}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <Quote className="h-5 w-5 text-ghee-500" />
+                      <div className="flex gap-0.5 text-ghee-500">
+                        {Array.from({ length: rev.rating }).map((_, i) => (
+                          <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                        ))}
+                      </div>
                     </div>
+                    <p className="mt-4 font-serif text-xl font-bold text-ink-900">
+                      &ldquo;{lang === 'en' ? rev.quoteEn : rev.quoteKn}&rdquo;
+                    </p>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-700">
-                    &ldquo;{lang === 'en' ? rev.quoteEn : rev.quoteKn}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-4 border-t border-ink-900/10 pt-3">
-                  <p className="text-sm font-bold text-leaf-800">
-                    {lang === 'en' ? rev.nameEn : rev.nameKn}
-                  </p>
-                  <p className="text-xs text-ink-500">
-                    {lang === 'en' ? rev.roleEn : rev.roleKn}
-                  </p>
-                </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-ink-900/10 pt-3">
+                    <div>
+                      <p className="text-sm font-bold text-leaf-800">{rev.author}</p>
+                      <p className="text-[11px] text-ink-500">
+                        {lang === 'en' ? rev.badgeEn : rev.badgeKn}
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-medium text-ink-500">
+                      {lang === 'en' ? rev.timeEn : rev.timeKn}
+                    </span>
+                  </div>
                 </div>
               </Reveal>
             ))}
+
+            {/* Invite Card to View / Leave Review on Google */}
+            <Reveal delayMs={160}>
+              <div className="flex h-full flex-col justify-between rounded-2xl border-2 border-dashed border-ghee-500/40 bg-cream-50 p-6 text-center">
+                <div>
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-ghee-500/15 text-ghee-600">
+                    <Star className="h-5 w-5 fill-current" />
+                  </div>
+                  <h3 className="mt-3 font-serif text-xl font-bold text-ink-900">
+                    {lang === 'en' ? 'Dined With Us Recently?' : 'ಇತ್ತೀಚೆಗೆ ನಮ್ಮಲ್ಲಿ ಊಟ ಮಾಡಿದ್ದೀರಾ?'}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-700">
+                    {lang === 'en'
+                      ? 'Your honest feedback helps families and travelers across Ballari discover authentic banana leaf meals.'
+                      : 'ನಿಮ್ಮ ಅಮೂಲ್ಯ ಪ್ರತಿಕ್ರಿಯೆಯು ಬಳ್ಳಾರಿಯ ಕುಟುಂಬಗಳು ಮತ್ತು ಪ್ರಯಾಣಿಕರಿಗೆ ನಮ್ಮ ಊಟವನ್ನು ಪರಿಚಯಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.'}
+                  </p>
+                </div>
+                <a
+                  href={GOOGLE_RATING.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-leaf-800/25 bg-white px-4 py-2 text-xs font-bold text-leaf-800 transition hover:bg-leaf-800 hover:text-white"
+                >
+                  {t.viewAllReviewsBtn}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -732,6 +790,51 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 {t.pillar3}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FREQUENTLY ASKED QUESTIONS (FAQ) */}
+      <section id="faq" className="bg-cream-50 py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="font-serif text-3xl font-bold text-ink-900 sm:text-4xl">
+              {t.faqTitle}
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-700">{t.faqSub}</p>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQS.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  className="overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-sm transition hover:border-leaf-800/30"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                    className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
+                  >
+                    <span className="font-serif text-lg font-bold text-ink-900 sm:text-xl">
+                      {lang === 'en' ? item.qEn : item.qKn}
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-leaf-800 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-ink-900/10 bg-cream-50/70 px-6 py-4 text-sm leading-relaxed text-ink-700">
+                      {lang === 'en' ? item.aEn : item.aKn}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -962,7 +1065,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           {/* Embedded Interactive Google Map (Exact Pin: Shri Doddabasaveshwara Khanavali) */}
           <div className="relative mt-8 overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-200 shadow-md">
             <iframe
-              title="Shri Doddabasaveshwara Khanavali — Devi Nagar, Infantry Road, Ballari"
+              title="Shri Doddabasaveshwara Khanavali — Infantry Road, near Vasavi School, Ballari"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3851.100352765733!2d76.9059271!3d15.152832500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb7130064ab8a69%3A0x99406cbd250470c7!2sShri%20Doddabasaveshwara%20Khanavali!5e0!3m2!1sen!2sin!4v1798744926713!5m2!1sen!2sin"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -996,7 +1099,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               <p className="text-xs text-ghee-400">{t.tagline}</p>
             </div>
           </div>
-          <div className="flex flex-col items-center gap-2 sm:items-end">
+          <div className="flex flex-col items-center gap-2 sm:items-end sm:pr-14">
             <p className="text-xs text-cream-200/75">
               {t.addressValue} • +91 74117 68889 • sdbkhanavali@gmail.com
             </p>
