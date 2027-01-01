@@ -38,6 +38,7 @@ export interface DynamicOffer {
   detailsEn: string;
   detailsKn: string;
   badge: string;
+  photoUrl?: string;
   expiresAt: string; // ISO string
 }
 
@@ -199,6 +200,7 @@ export async function loadSiteData(): Promise<SiteData> {
         detailsEn: r.details_en,
         detailsKn: r.details_kn,
         badge: r.badge || 'Special Offer',
+        photoUrl: r.photo_url || '',
         expiresAt: r.expires_at,
       }));
 
@@ -301,7 +303,7 @@ export async function saveSiteData(data: SiteData): Promise<void> {
 
     // Sync Active Offers & Auto-delete Expired Offers
     if (cleanData.offers.length > 0) {
-      await supabase.from('sdb_offers').upsert(
+      const { error: offerErr } = await supabase.from('sdb_offers').upsert(
         cleanData.offers.map((o) => ({
           id: o.id,
           title_en: o.titleEn,
@@ -309,13 +311,39 @@ export async function saveSiteData(data: SiteData): Promise<void> {
           details_en: o.detailsEn,
           details_kn: o.detailsKn,
           badge: o.badge,
+          photo_url: o.photoUrl || '',
           expires_at: o.expiresAt,
         }))
       );
+      // Graceful fallback if photo_url column hasn't been added in Supabase yet
+      if (offerErr) {
+        await supabase.from('sdb_offers').upsert(
+          cleanData.offers.map((o) => ({
+            id: o.id,
+            title_en: o.titleEn,
+            title_kn: o.titleKn,
+            details_en: o.detailsEn,
+            details_kn: o.detailsKn,
+            badge: o.badge,
+            expires_at: o.expiresAt,
+          }))
+        );
+      }
     }
     if (expiredIds.length > 0) {
       await supabase.from('sdb_offers').delete().in('id', expiredIds);
     }
+  }
+}
+
+export async function deleteStoragePhotoByUrl(photoUrl?: string): Promise<void> {
+  if (!photoUrl || !isSupabaseConfigured || !supabase) return;
+  const marker = '/storage/v1/object/public/sdb-media/';
+  const idx = photoUrl.indexOf(marker);
+  if (idx === -1) return;
+  const objectPath = decodeURIComponent(photoUrl.slice(idx + marker.length).split('?')[0]);
+  if (objectPath) {
+    await supabase.storage.from('sdb-media').remove([objectPath]);
   }
 }
 

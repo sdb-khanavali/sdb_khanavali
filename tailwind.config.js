@@ -33,8 +33,8 @@ export default {
         },
       },
       fontFamily: {
-        serif: ['"Playfair Display"', '"Noto Serif Kannada"', 'Georgia', 'serif'],
-        sans: ['"DM Sans"', '"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
+        serif: ['"Lora"', '"Noto Serif Kannada"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
       },
     },
   },

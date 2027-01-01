@@ -183,6 +183,17 @@ export const GOOGLE_REVIEWS = [
     quoteEn: 'Super',
     quoteKn: 'ಸೂಪರ್ (Super)',
   },
+  {
+    id: 'rev-google-3',
+    author: 'Google Maps Guest',
+    badgeEn: 'Verified 5-Star Google Rating',
+    badgeKn: 'ದೃಢೀಕೃತ 5-ಸ್ಟಾರ್ ಗೂಗಲ್ ರೇಟಿಂಗ್',
+    timeEn: 'Recent',
+    timeKn: 'ಇತ್ತೀಚಿನದು',
+    rating: 5,
+    quoteEn: 'Rated 5.0 ★ for Traditional Banana Leaf Meals & Hospitality',
+    quoteKn: 'ಸಾಂಪ್ರದಾಯಿಕ ಬಾಳೆಎಲೆ ಊಟ ಮತ್ತು ಆತಿಥ್ಯಕ್ಕೆ 5.0 ★ ರೇಟಿಂಗ್',
+  },
 ];
 
 export const FAQS = [

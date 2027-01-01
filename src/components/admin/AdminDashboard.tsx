@@ -11,11 +11,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Upload,
+  Sparkles,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   deleteCateringFromBackend,
   deleteMenuItemFromBackend,
   deleteOfferFromBackend,
+  deleteStoragePhotoByUrl,
   DynamicCateringSlot,
   DynamicMenuItem,
   DynamicOffer,
@@ -34,7 +37,7 @@ interface AdminDashboardProps {
   onLoggedOut: () => void;
 }
 
-type AdminTab = 'offers' | 'photos' | 'menu' | 'settings';
+type AdminTab = 'offers' | 'full_meal' | 'smaller_meals' | 'catering' | 'settings';
 
 function formatRemaining(expiresAt: string): string {
   const diff = new Date(expiresAt).getTime() - Date.now();
@@ -64,24 +67,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [offerDetailsKn, setOfferDetailsKn] = useState('');
   const [offerBadge, setOfferBadge] = useState('Limited Offer');
   const [offerExpiry, setOfferExpiry] = useState('');
+  const [offerPhotoUrl, setOfferPhotoUrl] = useState('');
+
+  // New Full Meal Item State
+  const [fmName, setFmName] = useState('');
+  const [fmNameKn, setFmNameKn] = useState('');
+  const [fmDesc, setFmDesc] = useState('');
+  const [fmTag, setFmTag] = useState('Unlimited');
+
+  // New Smaller Meal Item State
+  const [smName, setSmName] = useState('');
+  const [smNameKn, setSmNameKn] = useState('');
+  const [smPrice, setSmPrice] = useState('');
+  const [smDesc, setSmDesc] = useState('');
 
   // New Catering Event State
   const [catTitle, setCatTitle] = useState('');
   const [catGuests, setCatGuests] = useState('50 – 200 Guests');
 
-  // New Menu Item State
-  const [newDishName, setNewDishName] = useState('');
-  const [newDishNameKn, setNewDishNameKn] = useState('');
-  const [newDishDesc, setNewDishDesc] = useState('');
-  const [newDishPrice, setNewDishPrice] = useState('');
-  const [newDishSection, setNewDishSection] = useState<'full_meal' | 'smaller_meal'>('smaller_meal');
+  const fullMealItems = siteData.menuItems.filter((m) => m.section === 'full_meal');
+  const smallerMealItems = siteData.menuItems.filter((m) => m.section === 'smaller_meal');
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3000);
+    setTimeout(() => setToast(''), 3200);
   };
 
-  // Auto-prune expired offers every 30s while in Admin
   useEffect(() => {
     const timer = setInterval(async () => {
       const { active, expiredIds } = pruneExpiredOffers(siteData.offers);
@@ -101,6 +112,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // --- OFFERS ---
+  const handleOfferPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const oldUrl = offerPhotoUrl;
+      const url = await uploadPhotoFile(file, 'offers');
+      if (oldUrl) await deleteStoragePhotoByUrl(oldUrl);
+      setOfferPhotoUrl(url);
+      notify('Offer photo ready! Click Publish Offer to save.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleAddOffer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!offerTitle.trim() || !offerExpiry) return;
@@ -109,36 +137,102 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       titleEn: offerTitle.trim(),
       titleKn: offerTitleKn.trim() || offerTitle.trim(),
       detailsEn: offerDetails.trim() || 'Available for Dine-in & Takeaway.',
-      detailsKn: offerDetailsKn.trim() || offerDetails.trim() || 'ಡೈನ್-ಇನ್ ಮತ್ತು ಪಾರ್ಸೆಲ್‌ಗೆ ಲಭ್ಯವಿದೆ.',
+      detailsKn:
+        offerDetailsKn.trim() ||
+        offerDetails.trim() ||
+        'ಡೈನ್-ಇನ್ ಮತ್ತು ಪಾರ್ಸೆಲ್‌ಗೆ ಲಭ್ಯವಿದೆ.',
       badge: offerBadge.trim() || 'Special Offer',
+      photoUrl: offerPhotoUrl,
       expiresAt: new Date(offerExpiry).toISOString(),
     };
     const next = { ...siteData, offers: [...siteData.offers, newOffer] };
-    await persist(next, 'Offer added! It will auto-delete after expiry.');
+    await persist(next, 'Offer published! It will auto-delete after expiry.');
     setOfferTitle('');
     setOfferTitleKn('');
     setOfferDetails('');
     setOfferDetailsKn('');
     setOfferExpiry('');
+    setOfferPhotoUrl('');
   };
 
   const handleDeleteOffer = async (id: string) => {
+    const oldUrl = siteData.offers.find((o) => o.id === id)?.photoUrl;
     const next = { ...siteData, offers: siteData.offers.filter((o) => o.id !== id) };
     await persist(next, 'Offer deleted.');
     await deleteOfferFromBackend(id);
+    await deleteStoragePhotoByUrl(oldUrl);
   };
 
-  // --- PHOTOS ---
+  // --- FULL MEAL ---
   const handleFullMealPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const url = await uploadPhotoFile(file, 'meals');
-    setUploading(false);
+    try {
+      const oldUrl = siteData.settings.fullMealPhotoUrl;
+      const url = await uploadPhotoFile(file, 'meals');
+      await deleteStoragePhotoByUrl(oldUrl);
+      await persist(
+        { ...siteData, settings: { ...siteData.settings, fullMealPhotoUrl: url } },
+        'Full Banana Leaf Meal photo updated (old photo deleted)!'
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAddFullMealItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fmName.trim()) return;
+    const item: DynamicMenuItem = {
+      id: `fm-${Date.now()}`,
+      section: 'full_meal',
+      nameEn: fmName.trim(),
+      nameKn: fmNameKn.trim() || fmName.trim(),
+      descEn: fmDesc.trim() || 'Included in Unlimited Banana Leaf Full Meal.',
+      descKn: fmDesc.trim() || 'ಅನಿಯಮಿತ ಬಾಳೆಎಲೆ ಪೂರ್ಣ ಊಟದಲ್ಲಿ ಲಭ್ಯವಿದೆ.',
+      tagEn: fmTag.trim() || 'Unlimited',
+      tagKn: 'ಅನಿಯಮಿತ',
+      price: '',
+      available: true,
+      photoUrl: '',
+    };
     await persist(
-      { ...siteData, settings: { ...siteData.settings, fullMealPhotoUrl: url } },
-      'Full Banana Leaf Meal photo updated!'
+      { ...siteData, menuItems: [...siteData.menuItems, item] },
+      'Added item to Full Meal!'
     );
+    setFmName('');
+    setFmNameKn('');
+    setFmDesc('');
+  };
+
+  // --- SMALLER MEALS ---
+  const handleAddSmallerMeal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!smName.trim()) return;
+    const item: DynamicMenuItem = {
+      id: `sm-${Date.now()}`,
+      section: 'smaller_meal',
+      nameEn: smName.trim(),
+      nameKn: smNameKn.trim() || smName.trim(),
+      descEn: smDesc.trim() || 'Freshly prepared homestyle dish.',
+      descKn: smDesc.trim() || 'ತಾಜಾ ಮನೆ ಶೈಲಿಯ ಅಡುಗೆ.',
+      tagEn: 'À La Carte',
+      tagKn: 'ಲಘು ಊಟ',
+      price: smPrice.trim(),
+      available: true,
+      photoUrl: '',
+    };
+    await persist(
+      { ...siteData, menuItems: [...siteData.menuItems, item] },
+      'Added new Smaller Meal!'
+    );
+    setSmName('');
+    setSmNameKn('');
+    setSmPrice('');
+    setSmDesc('');
   };
 
   const handleSmallerMealPhoto = async (
@@ -148,86 +242,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const url = await uploadPhotoFile(file, 'smaller-meals');
-    setUploading(false);
-    const nextMenu = siteData.menuItems.map((m) =>
-      m.id === itemId ? { ...m, photoUrl: url } : m
-    );
-    await persist({ ...siteData, menuItems: nextMenu }, 'Dish photo updated!');
+    try {
+      const oldUrl = siteData.menuItems.find((m) => m.id === itemId)?.photoUrl;
+      const url = await uploadPhotoFile(file, 'smaller-meals');
+      await deleteStoragePhotoByUrl(oldUrl);
+      const nextMenu = siteData.menuItems.map((m) =>
+        m.id === itemId ? { ...m, photoUrl: url } : m
+      );
+      await persist({ ...siteData, menuItems: nextMenu }, 'Dish photo updated (old photo deleted)!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
-  const handleCateringPhotoUpload = async (
-    slotId: string,
-    e: React.ChangeEvent<HTMLInputElement>
+  const handleUpdateMenuField = async (
+    id: string,
+    patch: Partial<DynamicMenuItem>
   ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    const url = await uploadPhotoFile(file, 'catering');
-    setUploading(false);
-    const nextSlots = siteData.cateringSlots.map((c) =>
-      c.id === slotId ? { ...c, photoUrl: url } : c
+    const nextMenu = siteData.menuItems.map((m) =>
+      m.id === id ? { ...m, ...patch } : m
     );
-    await persist({ ...siteData, cateringSlots: nextSlots }, 'Catering photo uploaded!');
-  };
-
-  const handleAddCateringEvent = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !catTitle.trim()) return;
-    setUploading(true);
-    const url = await uploadPhotoFile(file, 'catering');
-    setUploading(false);
-    const newSlot: DynamicCateringSlot = {
-      id: `cat-${Date.now()}`,
-      titleEn: catTitle.trim(),
-      titleKn: catTitle.trim(),
-      capacityEn: catGuests.trim() || '20+ Guests',
-      capacityKn: catGuests.trim() || '20+ ಅತಿಥಿಗಳು',
-      promptEn: 'Past Catering Photo',
-      promptKn: 'ಕೇಟರಿಂಗ್ ಫೋಟೋ',
-      photoUrl: url,
-    };
-    await persist(
-      { ...siteData, cateringSlots: [...siteData.cateringSlots, newSlot] },
-      'New catering event added!'
-    );
-    setCatTitle('');
-  };
-
-  const handleDeleteCatering = async (id: string) => {
-    const next = {
-      ...siteData,
-      cateringSlots: siteData.cateringSlots.filter((c) => c.id !== id),
-    };
-    await persist(next, 'Catering photo removed.');
-    await deleteCateringFromBackend(id);
-  };
-
-  // --- MENU ---
-  const handleAddMenuItem = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newDishName.trim()) return;
-    const item: DynamicMenuItem = {
-      id: `dish-${Date.now()}`,
-      section: newDishSection,
-      nameEn: newDishName.trim(),
-      nameKn: newDishNameKn.trim() || newDishName.trim(),
-      descEn: newDishDesc.trim() || 'Freshly prepared homestyle dish.',
-      descKn: newDishDesc.trim() || 'ತಾಜಾ ಮನೆ ಶೈಲಿಯ ಅಡುಗೆ.',
-      tagEn: newDishSection === 'full_meal' ? 'Unlimited' : 'À La Carte',
-      tagKn: newDishSection === 'full_meal' ? 'ಅನಿಯಮಿತ' : 'ಲಘು ಊಟ',
-      price: newDishPrice.trim(),
-      available: true,
-      photoUrl: '',
-    };
-    await persist(
-      { ...siteData, menuItems: [...siteData.menuItems, item] },
-      'New dish added to menu!'
-    );
-    setNewDishName('');
-    setNewDishNameKn('');
-    setNewDishDesc('');
-    setNewDishPrice('');
+    const next = { ...siteData, menuItems: nextMenu };
+    setSiteData(next);
+    await saveSiteData(next);
   };
 
   const handleToggleAvailable = async (id: string) => {
@@ -237,21 +276,80 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     await persist({ ...siteData, menuItems: nextMenu }, 'Availability updated.');
   };
 
-  const handlePriceChange = async (id: string, price: string) => {
-    const nextMenu = siteData.menuItems.map((m) =>
-      m.id === id ? { ...m, price } : m
-    );
-    setSiteData({ ...siteData, menuItems: nextMenu });
-    await saveSiteData({ ...siteData, menuItems: nextMenu });
-  };
-
   const handleDeleteMenuItem = async (id: string) => {
+    const oldUrl = siteData.menuItems.find((m) => m.id === id)?.photoUrl;
     const next = {
       ...siteData,
       menuItems: siteData.menuItems.filter((m) => m.id !== id),
     };
-    await persist(next, 'Dish deleted from menu.');
+    await persist(next, 'Item deleted.');
     await deleteMenuItemFromBackend(id);
+    await deleteStoragePhotoByUrl(oldUrl);
+  };
+
+  // --- CATERING PHOTOS ---
+  const handleCateringPhotoUpload = async (
+    slotId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const oldUrl = siteData.cateringSlots.find((c) => c.id === slotId)?.photoUrl;
+      const url = await uploadPhotoFile(file, 'catering');
+      await deleteStoragePhotoByUrl(oldUrl);
+      const nextSlots = siteData.cateringSlots.map((c) =>
+        c.id === slotId ? { ...c, photoUrl: url } : c
+      );
+      await persist(
+        { ...siteData, cateringSlots: nextSlots },
+        'Catering photo uploaded (old photo deleted)!'
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAddCateringEvent = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !catTitle.trim()) return;
+    setUploading(true);
+    try {
+      const url = await uploadPhotoFile(file, 'catering');
+      const newSlot: DynamicCateringSlot = {
+        id: `cat-${Date.now()}`,
+        titleEn: catTitle.trim(),
+        titleKn: catTitle.trim(),
+        capacityEn: catGuests.trim() || '20+ Guests',
+        capacityKn: catGuests.trim() || '20+ ಅತಿಥಿಗಳು',
+        promptEn: 'Past Catering Photo',
+        promptKn: 'ಕೇಟರಿಂಗ್ ಫೋಟೋ',
+        photoUrl: url,
+      };
+      await persist(
+        { ...siteData, cateringSlots: [...siteData.cateringSlots, newSlot] },
+        'New catering event added!'
+      );
+      setCatTitle('');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDeleteCatering = async (id: string) => {
+    const oldUrl = siteData.cateringSlots.find((c) => c.id === id)?.photoUrl;
+    const next = {
+      ...siteData,
+      cateringSlots: siteData.cateringSlots.filter((c) => c.id !== id),
+    };
+    await persist(next, 'Catering photo removed.');
+    await deleteCateringFromBackend(id);
+    await deleteStoragePhotoByUrl(oldUrl);
   };
 
   return (
@@ -297,13 +395,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        {/* Simple 4-Tab Bar */}
-        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6">
+        {/* Clean 5-Tab Bar */}
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-1.5 px-4 pb-3 sm:px-6">
           {(
             [
               { id: 'offers', label: 'Offers & Auto-Expiry', icon: <Tag className="h-4 w-4" /> },
-              { id: 'photos', label: 'Catering & Food Photos', icon: <Camera className="h-4 w-4" /> },
-              { id: 'menu', label: 'Menu Manager', icon: <Utensils className="h-4 w-4" /> },
+              { id: 'full_meal', label: 'Full Meal Items', icon: <Utensils className="h-4 w-4" /> },
+              { id: 'smaller_meals', label: 'Smaller Meals & Photos', icon: <ImageIcon className="h-4 w-4" /> },
+              { id: 'catering', label: 'Catering Photos', icon: <Camera className="h-4 w-4" /> },
               { id: 'settings', label: 'Hours & Banner', icon: <Clock className="h-4 w-4" /> },
             ] as const
           ).map((t) => (
@@ -323,7 +422,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </header>
 
-      {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-leaf-800 px-5 py-3 text-xs font-bold text-white shadow-xl">
           <CheckCircle2 className="h-4 w-4 text-ghee-400" />
@@ -340,7 +438,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       <main className="mx-auto max-w-6xl p-4 sm:p-6">
-        {/* TAB 1: OFFERS & AUTO-EXPIRY */}
+        {/* TAB 1: OFFERS & AUTO-EXPIRY (WITH OPTIONAL PHOTO) */}
         {tab === 'offers' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <form
@@ -351,8 +449,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 Add Upcoming Offer
               </h2>
               <p className="text-xs text-ink-500">
-                Set an expiry date &amp; time. The offer will automatically disappear and
-                delete once completed!
+                Photo is optional: with a photo it shows as a visual offer card; without a
+                photo it shows as a clean banner. Expired offers auto-delete!
               </p>
 
               <input
@@ -360,7 +458,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="text"
                 value={offerTitle}
                 onChange={(e) => setOfferTitle(e.target.value)}
-                placeholder="Offer Title (e.g. Ugadi Special Holige Feast)"
+                placeholder="Offer Title (e.g. Sankranti Special Holige Feast)"
                 className="w-full rounded-xl border border-ink-900/15 bg-cream-50 px-4 py-2.5 text-sm focus:border-leaf-800 focus:outline-none"
               />
               <input
@@ -374,7 +472,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="text"
                 value={offerBadge}
                 onChange={(e) => setOfferBadge(e.target.value)}
-                placeholder="Badge (e.g. Limited Time / 10% Off)"
+                placeholder="Badge (e.g. Limited Offer / 10% Off)"
                 className="w-full rounded-xl border border-ink-900/15 bg-cream-50 px-4 py-2.5 text-sm focus:border-leaf-800 focus:outline-none"
               />
               <textarea
@@ -391,6 +489,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 placeholder="Offer description in Kannada (optional)..."
                 className="w-full rounded-xl border border-ink-900/15 bg-cream-50 p-3 text-sm focus:border-leaf-800 focus:outline-none"
               />
+
+              {/* Optional Offer Photo */}
+              <div className="rounded-2xl border border-ink-900/10 bg-cream-50 p-3.5">
+                <p className="text-xs font-bold text-ink-700">
+                  Offer Photo (Optional)
+                </p>
+                {offerPhotoUrl ? (
+                  <div className="mt-2 flex items-center gap-3">
+                    <img
+                      src={offerPhotoUrl}
+                      alt="Offer preview"
+                      className="h-16 w-24 rounded-lg bg-white object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteStoragePhotoByUrl(offerPhotoUrl);
+                        setOfferPhotoUrl('');
+                      }}
+                      className="text-xs font-bold text-maroon-600 hover:underline"
+                    >
+                      Remove Photo (Use Banner Only)
+                    </button>
+                  </div>
+                ) : (
+                  <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-leaf-800/30 bg-white px-3.5 py-1.5 text-xs font-bold text-leaf-800 hover:bg-leaf-800 hover:text-white">
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload Offer Photo
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={handleOfferPhotoUpload}
+                    />
+                  </label>
+                )}
+              </div>
+
               <div>
                 <label className="mb-1 block text-xs font-bold text-ink-700">
                   Auto-Delete Date &amp; Time (Reminder)
@@ -427,18 +563,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={offer.id}
                     className="flex items-start justify-between gap-4 rounded-2xl border border-ink-900/10 bg-white p-5 shadow-sm"
                   >
-                    <div>
-                      <span className="rounded-full bg-ghee-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-ghee-600">
-                        {offer.badge}
-                      </span>
-                      <h3 className="mt-1.5 font-serif text-xl font-bold text-ink-900">
-                        {offer.titleEn}
-                      </h3>
-                      <p className="mt-1 text-xs text-ink-700">{offer.detailsEn}</p>
-                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-maroon-600/10 px-3 py-1 text-[11px] font-bold text-maroon-600">
-                        <AlertCircle className="h-3.5 w-3.5" />
-                        {formatRemaining(offer.expiresAt)}
-                      </p>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      {offer.photoUrl && (
+                        <img
+                          src={offer.photoUrl}
+                          alt={offer.titleEn}
+                          className="h-24 w-32 shrink-0 rounded-xl bg-cream-50 object-contain"
+                        />
+                      )}
+                      <div>
+                        <span className="rounded-full bg-ghee-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-ghee-600">
+                          {offer.badge}
+                        </span>
+                        <h3 className="mt-1.5 font-serif text-xl font-bold text-ink-900">
+                          {offer.titleEn}
+                        </h3>
+                        <p className="mt-1 text-xs text-ink-700">{offer.detailsEn}</p>
+                        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-maroon-600/10 px-3 py-1 text-[11px] font-bold text-maroon-600">
+                          <AlertCircle className="h-3.5 w-3.5" />
+                          {formatRemaining(offer.expiresAt)}
+                        </p>
+                      </div>
                     </div>
                     <button
                       onClick={() => handleDeleteOffer(offer.id)}
@@ -454,14 +599,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* TAB 2: CATERING & FOOD PHOTOS */}
-        {tab === 'photos' && (
-          <div className="space-y-8">
-            {/* Full Meal Photo */}
+        {/* TAB 2: FULL MEAL (PHOTO + ITEMS ONLY) */}
+        {tab === 'full_meal' && (
+          <div className="space-y-6">
+            {/* Main Full Meal Photo */}
             <div className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
               <h2 className="font-serif text-2xl font-bold text-leaf-800">
-                1. Full Banana Leaf Meal Photo
+                Full Banana Leaf Meal Photo
               </h2>
+              <p className="mt-1 text-xs text-ink-500">
+                Uploading a new photo automatically deletes the old one from storage.
+              </p>
               <div className="mt-4 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                 {siteData.settings.fullMealPhotoUrl ? (
                   <img
@@ -476,10 +624,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 )}
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-leaf-800 px-5 py-2.5 text-xs font-bold text-white hover:bg-leaf-700">
                   <Upload className="h-4 w-4" />
-                  Upload Full Meal Photo
+                  Upload / Replace Full Meal Photo
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="hidden"
                     onChange={handleFullMealPhoto}
                   />
@@ -487,223 +635,79 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            {/* Smaller Meals Photos */}
-            <div className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
-              <h2 className="font-serif text-2xl font-bold text-leaf-800">
-                2. Smaller Meal Photos
-              </h2>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {siteData.menuItems
-                  .filter((m) => m.section === 'smaller_meal')
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-2xl border border-ink-900/10 bg-cream-50 p-4"
-                    >
-                      {item.photoUrl ? (
-                        <img
-                          src={item.photoUrl}
-                          alt={item.nameEn}
-                          className="h-36 w-full rounded-xl bg-white object-contain"
-                        />
-                      ) : (
-                        <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-white text-xs text-ink-500">
-                          No photo yet
-                        </div>
-                      )}
-                      <p className="mt-2 font-serif text-lg font-bold">{item.nameEn}</p>
-                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-maroon-600 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-maroon-700">
-                        <Upload className="h-3.5 w-3.5" />
-                        Upload Photo
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleSmallerMealPhoto(item.id, e)}
-                        />
-                      </label>
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            {/* Past Catering Photos */}
-            <div className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
-              <h2 className="font-serif text-2xl font-bold text-leaf-800">
-                3. Past Catering Photos
-              </h2>
-
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {siteData.cateringSlots.map((slot) => (
-                  <div
-                    key={slot.id}
-                    className="flex flex-col justify-between rounded-2xl border border-ink-900/10 bg-cream-50 p-4"
-                  >
-                    <div>
-                      {slot.photoUrl ? (
-                        <img
-                          src={slot.photoUrl}
-                          alt={slot.titleEn}
-                          className="h-36 w-full rounded-xl bg-white object-contain"
-                        />
-                      ) : (
-                        <div className="flex h-36 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-white text-xs text-ink-500">
-                          No catering photo yet
-                        </div>
-                      )}
-                      <p className="mt-2 font-serif text-lg font-bold">{slot.titleEn}</p>
-                      <p className="text-xs text-ink-500">{slot.capacityEn}</p>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-leaf-800 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-leaf-700">
-                        <Upload className="h-3.5 w-3.5" />
-                        {slot.photoUrl ? 'Replace' : 'Upload'}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleCateringPhotoUpload(slot.id, e)}
-                        />
-                      </label>
-                      <button
-                        onClick={() => handleDeleteCatering(slot.id)}
-                        className="rounded-full p-1.5 text-maroon-600 hover:bg-maroon-600/10"
-                        title="Delete Slot"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Add New Catering Event */}
-              <div className="mt-6 rounded-2xl border border-leaf-800/20 bg-leaf-100/50 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-leaf-800">
-                  + Add New Catering Event Photo
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <input
-                    type="text"
-                    value={catTitle}
-                    onChange={(e) => setCatTitle(e.target.value)}
-                    placeholder="Event Title (e.g. Ballari Wedding Reception)"
-                    className="flex-1 rounded-xl border border-ink-900/15 bg-white px-3.5 py-2 text-sm"
-                  />
-                  <input
-                    type="text"
-                    value={catGuests}
-                    onChange={(e) => setCatGuests(e.target.value)}
-                    placeholder="Guests (e.g. 250 Guests)"
-                    className="w-44 rounded-xl border border-ink-900/15 bg-white px-3.5 py-2 text-sm"
-                  />
-                  <label
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white ${
-                      catTitle.trim()
-                        ? 'cursor-pointer bg-maroon-600 hover:bg-maroon-700'
-                        : 'cursor-not-allowed bg-ink-500/40'
-                    }`}
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    Choose Photo &amp; Add
-                    <input
-                      type="file"
-                      accept="image/*"
-                      disabled={!catTitle.trim()}
-                      className="hidden"
-                      onChange={handleAddCateringEvent}
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: MENU MANAGER */}
-        {tab === 'menu' && (
-          <div className="space-y-6">
+            {/* Add Full Meal Item */}
             <form
-              onSubmit={handleAddMenuItem}
+              onSubmit={handleAddFullMealItem}
               className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm"
             >
               <h2 className="font-serif text-2xl font-bold text-leaf-800">
-                Add New Dish to Menu
+                + Add Item to Full Banana Leaf Meal
               </h2>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-5">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <input
                   required
                   type="text"
-                  value={newDishName}
-                  onChange={(e) => setNewDishName(e.target.value)}
-                  placeholder="Dish Name (English)"
+                  value={fmName}
+                  onChange={(e) => setFmName(e.target.value)}
+                  placeholder="Item Name (e.g. Majjige / Buttermilk)"
                   className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
                 />
                 <input
                   type="text"
-                  value={newDishNameKn}
-                  onChange={(e) => setNewDishNameKn(e.target.value)}
+                  value={fmNameKn}
+                  onChange={(e) => setFmNameKn(e.target.value)}
                   placeholder="Kannada Name (optional)"
                   className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
                 />
                 <input
                   type="text"
-                  value={newDishPrice}
-                  onChange={(e) => setNewDishPrice(e.target.value)}
-                  placeholder="Price (e.g. ₹120)"
+                  value={fmTag}
+                  onChange={(e) => setFmTag(e.target.value)}
+                  placeholder="Tag (e.g. Unlimited / Special)"
                   className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
                 />
-                <select
-                  value={newDishSection}
-                  onChange={(e) =>
-                    setNewDishSection(e.target.value as 'full_meal' | 'smaller_meal')
-                  }
-                  className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
-                >
-                  <option value="smaller_meal">Smaller / À La Carte</option>
-                  <option value="full_meal">Full Banana Leaf Item</option>
-                </select>
                 <button
                   type="submit"
                   className="flex items-center justify-center gap-1.5 rounded-full bg-leaf-800 px-4 py-2 text-xs font-bold text-white hover:bg-leaf-700"
                 >
                   <Plus className="h-4 w-4" />
-                  Add Dish
+                  Add to Full Meal
                 </button>
               </div>
               <input
                 type="text"
-                value={newDishDesc}
-                onChange={(e) => setNewDishDesc(e.target.value)}
+                value={fmDesc}
+                onChange={(e) => setFmDesc(e.target.value)}
                 placeholder="Short description..."
                 className="mt-3 w-full rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
               />
             </form>
 
+            {/* Full Meal Items List */}
             <div className="space-y-3">
-              {siteData.menuItems.map((item) => (
+              <h3 className="font-serif text-xl font-bold text-ink-900">
+                Full Banana Leaf Items ({fullMealItems.length})
+              </h3>
+              {fullMealItems.map((item) => (
                 <div
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink-900/10 bg-white p-4 shadow-sm"
                 >
-                  <div>
-                    <span className="rounded-full bg-cream-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-ink-700">
-                      {item.section === 'full_meal' ? 'Full Meal' : 'Smaller Meal'}
-                    </span>
-                    <h3 className="mt-1 font-serif text-lg font-bold text-ink-900">
-                      {item.nameEn}
-                    </h3>
-                    <p className="text-xs text-ink-500">{item.descEn}</p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
+                  <div className="min-w-[220px] flex-1">
                     <input
                       type="text"
-                      value={item.price}
-                      onChange={(e) => handlePriceChange(item.id, e.target.value)}
-                      placeholder="₹ Price"
-                      className="w-24 rounded-xl border border-ink-900/15 bg-cream-50 px-3 py-1.5 text-xs font-semibold"
+                      value={item.nameEn}
+                      onChange={(e) => handleUpdateMenuField(item.id, { nameEn: e.target.value })}
+                      className="w-full font-serif text-lg font-bold text-ink-900 focus:outline-none focus:underline"
                     />
+                    <input
+                      type="text"
+                      value={item.descEn}
+                      onChange={(e) => handleUpdateMenuField(item.id, { descEn: e.target.value })}
+                      className="mt-0.5 w-full text-xs text-ink-500 focus:outline-none focus:underline"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2.5">
                     <button
                       onClick={() => handleToggleAvailable(item.id)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
@@ -717,7 +721,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       onClick={() => handleDeleteMenuItem(item.id)}
                       className="rounded-full p-2 text-maroon-600 hover:bg-maroon-600/10"
-                      title="Delete Dish"
+                      title="Delete Item"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -728,7 +732,231 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* TAB 4: HOURS & BANNER */}
+        {/* TAB 3: SMALLER MEALS & PHOTOS */}
+        {tab === 'smaller_meals' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={handleAddSmallerMeal}
+              className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm"
+            >
+              <h2 className="font-serif text-2xl font-bold text-leaf-800">
+                + Add Smaller / À La Carte Meal
+              </h2>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <input
+                  required
+                  type="text"
+                  value={smName}
+                  onChange={(e) => setSmName(e.target.value)}
+                  placeholder="Dish Name (e.g. Curd Rice)"
+                  className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={smNameKn}
+                  onChange={(e) => setSmNameKn(e.target.value)}
+                  placeholder="Kannada Name (optional)"
+                  className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={smPrice}
+                  onChange={(e) => setSmPrice(e.target.value)}
+                  placeholder="Price (e.g. ₹60)"
+                  className="rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="flex items-center justify-center gap-1.5 rounded-full bg-leaf-800 px-4 py-2 text-xs font-bold text-white hover:bg-leaf-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Dish
+                </button>
+              </div>
+              <input
+                type="text"
+                value={smDesc}
+                onChange={(e) => setSmDesc(e.target.value)}
+                placeholder="Short description..."
+                className="mt-3 w-full rounded-xl border border-ink-900/15 bg-cream-50 px-3.5 py-2 text-sm"
+              />
+            </form>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {smallerMealItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-4 shadow-sm"
+                >
+                  <div>
+                    {item.photoUrl ? (
+                      <img
+                        src={item.photoUrl}
+                        alt={item.nameEn}
+                        className="h-40 w-full rounded-xl bg-cream-50 object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-cream-50 text-xs text-ink-500">
+                        No photo yet
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={item.nameEn}
+                      onChange={(e) => handleUpdateMenuField(item.id, { nameEn: e.target.value })}
+                      className="mt-3 w-full font-serif text-xl font-bold text-ink-900 focus:outline-none focus:underline"
+                    />
+                    <input
+                      type="text"
+                      value={item.descEn}
+                      onChange={(e) => handleUpdateMenuField(item.id, { descEn: e.target.value })}
+                      className="mt-1 w-full text-xs text-ink-500 focus:outline-none focus:underline"
+                    />
+                  </div>
+
+                  <div className="mt-4 space-y-3 border-t border-ink-900/10 pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={item.price}
+                        onChange={(e) => handleUpdateMenuField(item.id, { price: e.target.value })}
+                        placeholder="₹ Price"
+                        className="w-24 rounded-xl border border-ink-900/15 bg-cream-50 px-3 py-1.5 text-xs font-semibold"
+                      />
+                      <button
+                        onClick={() => handleToggleAvailable(item.id)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                          item.available
+                            ? 'bg-leaf-100 text-leaf-800'
+                            : 'bg-maroon-600/15 text-maroon-600'
+                        }`}
+                      >
+                        {item.available ? 'Available' : 'Sold Out'}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-maroon-600 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-maroon-700">
+                        <Upload className="h-3.5 w-3.5" />
+                        {item.photoUrl ? 'Replace Photo' : 'Upload Photo'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          onChange={(e) => handleSmallerMealPhoto(item.id, e)}
+                        />
+                      </label>
+                      <button
+                        onClick={() => handleDeleteMenuItem(item.id)}
+                        className="rounded-full p-2 text-maroon-600 hover:bg-maroon-600/10"
+                        title="Delete Dish"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: PAST CATERING PHOTOS */}
+        {tab === 'catering' && (
+          <div className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
+            <h2 className="font-serif text-2xl font-bold text-leaf-800">
+              Past Catering Event Photos
+            </h2>
+            <p className="mt-1 text-xs text-ink-500">
+              Uploading a replacement photo automatically deletes the old photo from Supabase storage.
+            </p>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {siteData.cateringSlots.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="flex flex-col justify-between rounded-2xl border border-ink-900/10 bg-cream-50 p-4"
+                >
+                  <div>
+                    {slot.photoUrl ? (
+                      <img
+                        src={slot.photoUrl}
+                        alt={slot.titleEn}
+                        className="h-36 w-full rounded-xl bg-white object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-36 items-center justify-center rounded-xl border-2 border-dashed border-ink-900/15 bg-white text-xs text-ink-500">
+                        No catering photo yet
+                      </div>
+                    )}
+                    <p className="mt-2 font-serif text-lg font-bold">{slot.titleEn}</p>
+                    <p className="text-xs text-ink-500">{slot.capacityEn}</p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-leaf-800 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-leaf-700">
+                      <Upload className="h-3.5 w-3.5" />
+                      {slot.photoUrl ? 'Replace' : 'Upload'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => handleCateringPhotoUpload(slot.id, e)}
+                      />
+                    </label>
+                    <button
+                      onClick={() => handleDeleteCatering(slot.id)}
+                      className="rounded-full p-1.5 text-maroon-600 hover:bg-maroon-600/10"
+                      title="Delete Slot"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 rounded-2xl border border-leaf-800/20 bg-leaf-100/50 p-4">
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-leaf-800">
+                <Sparkles className="h-3.5 w-3.5" />
+                + Add New Catering Event Photo
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <input
+                  type="text"
+                  value={catTitle}
+                  onChange={(e) => setCatTitle(e.target.value)}
+                  placeholder="Event Title (e.g. Ballari Wedding Reception)"
+                  className="flex-1 rounded-xl border border-ink-900/15 bg-white px-3.5 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={catGuests}
+                  onChange={(e) => setCatGuests(e.target.value)}
+                  placeholder="Guests (e.g. 250 Guests)"
+                  className="w-44 rounded-xl border border-ink-900/15 bg-white px-3.5 py-2 text-sm"
+                />
+                <label
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white ${
+                    catTitle.trim()
+                      ? 'cursor-pointer bg-maroon-600 hover:bg-maroon-700'
+                      : 'cursor-not-allowed bg-ink-500/40'
+                  }`}
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Choose Photo &amp; Add
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={!catTitle.trim()}
+                    className="hidden"
+                    onChange={handleAddCateringEvent}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: HOURS & BANNER */}
         {tab === 'settings' && (
           <div className="max-w-2xl space-y-4 rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
             <h2 className="font-serif text-2xl font-bold text-leaf-800">

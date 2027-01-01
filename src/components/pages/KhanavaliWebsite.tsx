@@ -340,9 +340,27 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               {activeOffers.map((offer) => (
                 <div
                   key={offer.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-white/20 bg-black/15 p-4 backdrop-blur-sm"
+                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-black/15 backdrop-blur-sm"
                 >
-                  <div>
+                  {offer.photoUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImg({
+                          src: offer.photoUrl!,
+                          caption: lang === 'en' ? offer.titleEn : offer.titleKn,
+                        })
+                      }
+                      className="overflow-hidden border-b border-white/15 bg-black/25"
+                    >
+                      <img
+                        src={offer.photoUrl}
+                        alt={lang === 'en' ? offer.titleEn : offer.titleKn}
+                        className="aspect-[16/9] w-full object-contain transition duration-300 hover:scale-[1.03]"
+                      />
+                    </button>
+                  )}
+                  <div className="p-4">
                     <span className="inline-block rounded-full bg-ghee-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900">
                       {offer.badge}
                     </span>
@@ -695,62 +713,62 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {GOOGLE_REVIEWS.map((rev, idx) => (
               <Reveal key={rev.id} delayMs={idx * 80}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Quote className="h-5 w-5 text-ghee-500" />
-                      <div className="flex gap-0.5 text-ghee-500">
-                        {Array.from({ length: rev.rating }).map((_, i) => (
-                          <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="mt-4 font-serif text-xl font-bold text-ink-900">
-                      &ldquo;{lang === 'en' ? rev.quoteEn : rev.quoteKn}&rdquo;
-                    </p>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-ink-900/10 pt-3">
-                    <div>
-                      <p className="text-sm font-bold text-leaf-800">{rev.author}</p>
-                      <p className="text-[11px] text-ink-500">
-                        {lang === 'en' ? rev.badgeEn : rev.badgeKn}
-                      </p>
-                    </div>
-                    <span className="text-[11px] font-medium text-ink-500">
-                      {lang === 'en' ? rev.timeEn : rev.timeKn}
-                    </span>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-
-            {/* Invite Card to View / Leave Review on Google */}
-            <Reveal delayMs={160}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border-2 border-dashed border-ghee-500/40 bg-cream-50 p-6 text-center">
-                <div>
-                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-ghee-500/15 text-ghee-600">
-                    <Star className="h-5 w-5 fill-current" />
-                  </div>
-                  <h3 className="mt-3 font-serif text-xl font-bold text-ink-900">
-                    {lang === 'en' ? 'Dined With Us Recently?' : 'ಇತ್ತೀಚೆಗೆ ನಮ್ಮಲ್ಲಿ ಊಟ ಮಾಡಿದ್ದೀರಾ?'}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-700">
-                    {lang === 'en'
-                      ? 'Your honest feedback helps families and travelers across Ballari discover authentic banana leaf meals.'
-                      : 'ನಿಮ್ಮ ಅಮೂಲ್ಯ ಪ್ರತಿಕ್ರಿಯೆಯು ಬಳ್ಳಾರಿಯ ಕುಟುಂಬಗಳು ಮತ್ತು ಪ್ರಯಾಣಿಕರಿಗೆ ನಮ್ಮ ಊಟವನ್ನು ಪರಿಚಯಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.'}
-                  </p>
-                </div>
                 <a
                   href={GOOGLE_RATING.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-leaf-800/25 bg-white px-4 py-2 text-xs font-bold text-leaf-800 transition hover:bg-leaf-800 hover:text-white"
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-ink-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-leaf-800/30 hover:shadow-lg"
                 >
-                  {t.viewAllReviewsBtn}
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <div>
+                    {/* Google Reviewer Header */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-800 font-sans text-sm font-bold text-white">
+                          {rev.author.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-sans text-sm font-bold text-ink-900">
+                            {rev.author}
+                          </p>
+                          <p className="text-[11px] text-ink-500">
+                            {lang === 'en' ? rev.badgeEn : rev.badgeKn}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-900/10 bg-cream-50 font-sans text-xs font-extrabold text-leaf-800">
+                        G
+                      </span>
+                    </div>
+
+                    {/* Stars & Date */}
+                    <div className="mt-4 flex items-center gap-2">
+                      <div className="flex gap-0.5 text-ghee-500">
+                        {Array.from({ length: rev.rating }).map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-current" />
+                        ))}
+                      </div>
+                      <span className="font-sans text-[11px] font-medium text-ink-500">
+                        • {lang === 'en' ? rev.timeEn : rev.timeKn}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 font-sans text-base font-medium leading-relaxed text-ink-900">
+                      &ldquo;{lang === 'en' ? rev.quoteEn : rev.quoteKn}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-ink-900/10 pt-3 text-[11px] font-bold text-leaf-800">
+                    <span>
+                      {lang === 'en' ? 'Posted on Google Maps' : 'ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ ಪ್ರಕಟಿಸಲಾಗಿದೆ'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 group-hover:underline">
+                      {lang === 'en' ? 'View' : 'ನೋಡಿ'}
+                      <ExternalLink className="h-3 w-3" />
+                    </span>
+                  </div>
                 </a>
-              </div>
-            </Reveal>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
