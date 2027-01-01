@@ -160,11 +160,11 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
             </button>
 
             <a
-              href="tel:+917411768869"
+              href="tel:+917411768889"
               className="hidden items-center gap-1.5 rounded-full bg-maroon-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-maroon-700 sm:flex"
             >
               <Phone className="h-3.5 w-3.5" />
-              <span>74117 68869</span>
+              <span>74117 68889</span>
             </a>
 
             <button
@@ -219,7 +219,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="tel:+917411768869"
+                href="tel:+917411768889"
                 className="flex items-center gap-2 rounded-full bg-maroon-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-maroon-600/25 transition hover:bg-maroon-700"
               >
                 <Phone className="h-4 w-4" />
@@ -534,7 +534,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
             </div>
 
             <a
-              href="tel:+917411768869"
+              href="tel:+917411768889"
               className="flex items-center gap-2 rounded-full bg-maroon-600 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-maroon-700"
             >
               <Phone className="h-4 w-4" />
@@ -784,10 +784,10 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                     {t.phoneLabel}
                   </p>
                   <a
-                    href="tel:+917411768869"
+                    href="tel:+917411768889"
                     className="mt-0.5 block font-sans text-xl font-bold tracking-wide text-maroon-600 hover:underline"
                   >
-                    +91 74117 68869
+                    +91 74117 68889
                   </a>
                 </div>
               </div>
@@ -809,14 +809,14 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
 
               <div className="flex flex-wrap gap-3 pt-2">
                 <a
-                  href="tel:+917411768869"
+                  href="tel:+917411768889"
                   className="flex flex-1 items-center justify-center gap-2 rounded-full bg-maroon-600 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-maroon-700"
                 >
                   <Phone className="h-4 w-4" />
                   {t.callNowBtn}
                 </a>
                 <a
-                  href="https://wa.me/917411768869"
+                  href="https://wa.me/917411768889"
                   target="_blank"
                   rel="noreferrer"
                   className="flex flex-1 items-center justify-center gap-2 rounded-full bg-leaf-800 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-leaf-700"
@@ -864,7 +864,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 ]
                   .filter(Boolean)
                   .join('\n');
-                const waUrl = `https://wa.me/917411768869?text=${encodeURIComponent(msg)}`;
+                const waUrl = `https://wa.me/917411768889?text=${encodeURIComponent(msg)}`;
                 window.open(waUrl, '_blank', 'noopener,noreferrer');
                 setInquirySent(true);
               }}
@@ -998,7 +998,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
           </div>
           <div className="flex flex-col items-center gap-2 sm:items-end">
             <p className="text-xs text-cream-200/75">
-              {t.addressValue} • +91 74117 68869 • sdbkhanavali@gmail.com
+              {t.addressValue} • +91 74117 68889 • sdbkhanavali@gmail.com
             </p>
             <p className="text-[11px] text-cream-200/55">
               © {new Date().getFullYear()} {t.brand}. {lang === 'en' ? 'All rights reserved.' : 'ಎಲ್ಲಾ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.'}
@@ -1031,7 +1031,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
       {/* Mobile Sticky Bottom Action Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center gap-2 border-t border-ink-900/10 bg-cream-50/95 p-2.5 backdrop-blur-md sm:hidden">
         <a
-          href="tel:+917411768869"
+          href="tel:+917411768889"
           className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-maroon-600 py-2.5 text-xs font-bold text-white"
         >
           <Phone className="h-3.5 w-3.5" />

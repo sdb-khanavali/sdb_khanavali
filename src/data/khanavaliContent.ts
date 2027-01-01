@@ -204,7 +204,7 @@ export const COPY = {
     heroTitle: 'Unlimited Traditional Banana Leaf Meals',
     heroSub:
       'Authentic South Indian & North Karnataka homestyle cooking — soft jolada roti, ennegayi brinjal curry, kalu, holige with pure ghee, and warm hospitality.',
-    ctaCall: 'Call 74117 68869',
+    ctaCall: 'Call 74117 68889',
     ctaMenu: 'Explore Full Meal',
     ctaDirections: 'Get Directions',
     fullMealTitle: 'Our Signature Unlimited Banana Leaf Feast',
@@ -220,7 +220,7 @@ export const COPY = {
     cateringTitle: 'Past Catering & Event Services',
     cateringSub:
       'From intimate family gatherings to grand weddings in Ballari, we bring authentic banana leaf dining straight to your venue. Blank photo spaces below are ready for your past catering pictures.',
-    cateringCta: 'Call 74117 68869 to Plan Your Menu',
+    cateringCta: 'Call 74117 68889 to Plan Your Menu',
     galleryTitle: 'Inside Our Ballari Khanavali',
     gallerySub: 'Real photographs of our dining hall, open-air veranda, hygienic live kitchen, and welcoming space.',
     reviewsTitle: 'Loved by Families & Travelers in Ballari',
@@ -244,7 +244,7 @@ export const COPY = {
     whatsappBtn: 'WhatsApp Us',
     callNowBtn: 'Call Now',
     inquiryTitle: 'Quick Catering / Table Inquiry',
-    inquirySent: 'Thank you! We received your inquiry. For immediate booking, please call 74117 68869.',
+    inquirySent: 'Thank you! We received your inquiry. For immediate booking, please call 74117 68889.',
   },
   kn: {
     announcement: 'ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ • ಅನಿಯಮಿತ ಬಾಳೆಎಲೆ ಊಟ • ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 7:30 – ರಾತ್ರಿ 10:00 • ಇನ್‌ಫ್ಯಾಂಟ್ರಿ ರಸ್ತೆ, ಬಳ್ಳಾರಿ',
@@ -262,7 +262,7 @@ export const COPY = {
     heroTitle: 'ಅನಿಯಮಿತ ಸಾಂಪ್ರದಾಯಿಕ ಬಾಳೆಎಲೆ ಊಟ',
     heroSub:
       'ಉತ್ತರ ಕರ್ನಾಟಕ ಮತ್ತು ದಕ್ಷಿಣ ಭಾರತದ ಅಸಲಿ ಮನೆ ರುಚಿ — ಜೋಳದ ರೊಟ್ಟಿ, ಎಣ್ಣೆಗಾಯಿ ಪಲ್ಯ, ಕಾಳು, ಶುದ್ಧ ತುಪ್ಪದ ಹೋಳಿಗೆ ಮತ್ತು ಆತ್ಮೀಯ ಆತಿಥ್ಯ.',
-    ctaCall: 'ಕರೆ ಮಾಡಿ: 74117 68869',
+    ctaCall: 'ಕರೆ ಮಾಡಿ: 74117 68889',
     ctaMenu: 'ಪೂರ್ಣ ಊಟ ನೋಡಿ',
     ctaDirections: 'ದಾರಿ ನೋಡಿ',
     fullMealTitle: 'ನಮ್ಮ ವಿಶೇಷ ಅನಿಯಮಿತ ಬಾಳೆಎಲೆ ಭೋಜನ',
@@ -278,7 +278,7 @@ export const COPY = {
     cateringTitle: 'ನಮ್ಮ ಹಿಂದಿನ ಕೇಟರಿಂಗ್ ಸೇವೆಗಳು',
     cateringSub:
       'ಬಳ್ಳಾರಿಯಲ್ಲಿ ಕುಟುಂಬ ಸಮಾರಂಭಗಳಿಂದ ಹಿಡಿದು ಮದುವೆಗಳವರೆಗೆ ಶುದ್ಧ ಬಾಳೆಎಲೆ ಊಟದ ಕೇಟರಿಂಗ್ ಸೇವೆ. ನಿಮ್ಮ ಹಿಂದಿನ ಕೇಟರಿಂಗ್ ಫೋಟೋಗಳಿಗಾಗಿ ಕೆಳಗೆ ಖಾಲಿ ಸ್ಥಳಗಳನ್ನು ನೀಡಲಾಗಿದೆ.',
-    cateringCta: 'ಮೆನು ಯೋಜಿಸಲು ಕರೆ ಮಾಡಿ: 74117 68869',
+    cateringCta: 'ಮೆನು ಯೋಜಿಸಲು ಕರೆ ಮಾಡಿ: 74117 68889',
     galleryTitle: 'ನಮ್ಮ ಬಳ್ಳಾರಿ ಖಾನಾವಳಿಯ ನೋಟ',
     gallerySub: 'ನಮ್ಮ ಭೋಜನ ಸಭಾಂಗಣ, ಹೊರಾಂಗಣ, ಸ್ವಚ್ಛ ಅಡುಗೆಮನೆ ಮತ್ತು ಸ್ವಾಗತ ಕೌಂಟರ್‌ನ ನೈಜ ಚಿತ್ರಗಳು.',
     reviewsTitle: 'ಬಳ್ಳಾರಿಯ ಕುಟುಂಬಗಳು ಮತ್ತು ಗ್ರಾಹಕರ ಮೆಚ್ಚುಗೆ',
@@ -302,6 +302,6 @@ export const COPY = {
     whatsappBtn: 'ವಾಟ್ಸಾಪ್ ಮಾಡಿ',
     callNowBtn: 'ಈಗಲೇ ಕರೆ ಮಾಡಿ',
     inquiryTitle: 'ಕೇಟರಿಂಗ್ / ಟೇಬಲ್ ವಿಚಾರಣೆ',
-    inquirySent: 'ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ವಿಚಾರಣೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ತಕ್ಷಣದ ಬುಕಿಂಗ್‌ಗಾಗಿ 74117 68869 ಗೆ ಕರೆ ಮಾಡಿ.',
+    inquirySent: 'ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ವಿಚಾರಣೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ತಕ್ಷಣದ ಬುಕಿಂಗ್‌ಗಾಗಿ 74117 68889 ಗೆ ಕರೆ ಮಾಡಿ.',
   },
 } as const;
