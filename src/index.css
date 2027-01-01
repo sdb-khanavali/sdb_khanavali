@@ -3,6 +3,19 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 3px solid #c88a2b;
+    outline-offset: 3px;
+  }
+
   html,
   body,
   #root {
@@ -61,10 +74,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-scale-in,
-  .animate-slide-progress {
-    animation: none;
+  html, body, #root {
+    scroll-behavior: auto !important;
+  }
+
+  #root * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

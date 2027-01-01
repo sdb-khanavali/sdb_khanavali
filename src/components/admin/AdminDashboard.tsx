@@ -21,6 +21,7 @@ import {
   deleteStoragePhotoByUrl,
   DynamicCateringSlot,
   DynamicMenuItem,
+  getMenuSection,
   DynamicOffer,
   pruneExpiredOffers,
   saveSiteData,
@@ -85,8 +86,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [catTitle, setCatTitle] = useState('');
   const [catGuests, setCatGuests] = useState('50 – 200 Guests');
 
-  const fullMealItems = siteData.menuItems.filter((m) => m.section === 'full_meal');
-  const smallerMealItems = siteData.menuItems.filter((m) => m.section === 'smaller_meal');
+  const fullMealItems = getMenuSection(siteData.menuItems, 'full_meal');
+  const smallerMealItems = getMenuSection(siteData.menuItems, 'smaller_meal');
 
   const notify = (msg: string) => {
     setToast(msg);

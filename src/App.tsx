@@ -18,10 +18,25 @@ function isHiddenAdminUrl(): boolean {
 }
 
 export function App() {
-  const [lang, setLang] = useState<Language>('en');
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      return localStorage.getItem('sdb-language') === 'kn' ? 'kn' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [siteData, setSiteData] = useState<SiteData>(() => getInitialCachedSiteData());
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isHiddenAdminUrl());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+
+  useEffect(() => {
+    document.documentElement.lang = isAdminRoute ? 'en' : lang;
+    try {
+      localStorage.setItem('sdb-language', lang);
+    } catch {
+      // The switch still works when browser storage is disabled.
+    }
+  }, [lang, isAdminRoute]);
 
   useEffect(() => {
     loadSiteData().then(setSiteData);

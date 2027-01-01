@@ -1,6 +1,5 @@
 import { ADMIN_EMAIL, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
-  CATERING_SLOTS,
   COPY,
   FULL_MEAL_ITEMS,
   SMALLER_MEALS,
@@ -18,6 +17,18 @@ export interface DynamicMenuItem {
   price: string;
   available: boolean;
   photoUrl: string;
+}
+
+// Use the same display order for local, cached and Supabase menus.
+export function getMenuSection(items: DynamicMenuItem[], section: DynamicMenuItem['section']) {
+  const dishes = section === 'full_meal' ? FULL_MEAL_ITEMS : SMALLER_MEALS;
+  const order = new Map(dishes.map((dish, index) => [dish.id, index]));
+  // Keep extra dishes in their saved order, before the final rice course.
+  if (section === 'full_meal') order.set('lemon-white-rice', dishes.length + 1);
+  const extra = dishes.length;
+  return items
+    .filter(item => item.section === section)
+    .sort((a, b) => (order.get(a.id) ?? extra) - (order.get(b.id) ?? extra));
 }
 
 export interface DynamicCateringSlot {
@@ -59,13 +70,13 @@ export interface SiteData {
 
 const LOCAL_STORAGE_KEY = 'sdb_khanavali_site_data_v1';
 const LOCAL_ADMIN_HASH =
-  'bf018762deb2c71c2103b7090e67a5a330153381f6e682db9786a1295d94c7d8'; // SHA-256 of "Sdb@Ballari2026!"
+  'bf018762deb2c71c2103b7090e67a5a330153381f6e682db9786a1295d94c7d8';
 
 const DEFAULT_SMALLER_MEAL_PHOTOS: Record<string, string> = {
   'sm-chapathi': '/images/chapathi-palya.jpg',
   'sm-holige': '/images/holige-ghee.jpg',
 };
-const DEFAULT_FULL_MEAL_PHOTO = '/images/full-banana-leaf-meal.jpg';
+export const DEFAULT_FULL_MEAL_PHOTO = '/images/full-banana-leaf-meal.jpg';
 
 export function getInitialCachedSiteData(): SiteData {
   const fallback = getDefaultSiteData();
@@ -114,10 +125,7 @@ export function getDefaultSiteData(): SiteData {
     photoUrl: DEFAULT_SMALLER_MEAL_PHOTOS[item.id] || '',
   }));
 
-  const catering: DynamicCateringSlot[] = CATERING_SLOTS.map((c) => ({
-    ...c,
-    photoUrl: '',
-  }));
+  const catering: DynamicCateringSlot[] = [];
 
   return {
     menuItems: [...fullItems, ...smallItems],
