@@ -32,13 +32,13 @@
 /* The homepage stays usable even if animations or images are disabled. */
 .site-intro {
   visibility: hidden;
-  animation: welcome 1.05s ease-out;
+  animation: welcome 0.25s ease-out;
 }
 
 @keyframes welcome {
-  0%, 55% {
+  0% {
     visibility: visible;
-    opacity: 1;
+    opacity: 0.98;
   }
   100% {
     visibility: hidden;

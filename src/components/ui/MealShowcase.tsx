@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { COPY, Language } from '../../data/khanavaliContent';
 import type { Photo } from './PhotoViewer';
+import { heroSizes, ResponsivePhoto } from './ResponsivePhoto';
 
 interface ShowcaseProps {
   photos: Photo[];
@@ -14,18 +15,33 @@ interface ShowcaseProps {
 export function MealShowcase({ photos, lang, viewerOpen, onOpen, onMealError }: ShowcaseProps) {
   const t = COPY[lang];
   const [slide, setSlide] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const [upcoming, setUpcoming] = useState<number | null>(null);
+  const [ready, setReady] = useState<string[]>([]);
   const [playing, setPlaying] = useState(true);
   const advancing = playing && !viewerOpen && photos.length > 1;
   const current = photos[slide];
   const choose = (index: number) => {
-    setSlide((index + photos.length) % photos.length);
+    setRequested((index + photos.length) % photos.length);
   };
 
+  // Keep the current photo visible until the selected frame is decoded.
+  const targetReady = ready.includes(photos[requested].src);
   useEffect(() => {
-    if (!advancing) return;
-    const timer = window.setTimeout(() => setSlide((slide + 1) % photos.length), 3500);
-    return () => window.clearTimeout(timer);
-  }, [advancing, slide, photos.length]);
+    if (targetReady) setSlide(requested);
+  }, [requested, targetReady]);
+
+  const currentReady = ready.includes(current.src);
+  useEffect(() => {
+    if (!advancing || !currentReady || requested !== slide) return;
+    const next = (slide + 1) % photos.length;
+    const warm = window.setTimeout(() => setUpcoming(next), 2500);
+    const timer = window.setTimeout(() => setRequested(next), 3500);
+    return () => {
+      window.clearTimeout(warm);
+      window.clearTimeout(timer);
+    };
+  }, [advancing, currentReady, requested, slide, photos.length]);
 
   const control = 'grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/40 hover:bg-leaf-800';
   return (
@@ -36,11 +52,22 @@ export function MealShowcase({ photos, lang, viewerOpen, onOpen, onMealError }: 
           onClick={() => onOpen(slide)}
         >
           {photos.map((photo, i) => (
-            <img
-              key={photo.src}
+            i === slide || i === requested || i === upcoming || ready.includes(photo.src)
+          ) && (
+            <ResponsivePhoto
+              key={i}
               src={photo.src}
-              onError={i === 0 ? onMealError : undefined}
-              fetchPriority={i === 0 ? 'high' : 'low'}
+              sizes={heroSizes}
+              loading="eager"
+              onLoad={async event => {
+                const img = event.currentTarget;
+                await img.decode().catch(() => {});
+                if (img.complete && img.naturalWidth) {
+                  setReady(prev => prev.includes(photo.src) ? prev : [...prev, photo.src]);
+                }
+              }}
+              onError={i === 0 ? onMealError : () => setRequested(slide)}
+              fetchPriority={i === requested ? 'high' : 'low'}
               alt={i === slide ? photo.caption : ''}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                 i === slide ? 'opacity-100' : 'opacity-0'
@@ -62,13 +89,15 @@ export function MealShowcase({ photos, lang, viewerOpen, onOpen, onMealError }: 
             </button>
           </div>
         </div>
-        {advancing && <div key={slide} className="animate-slide-progress absolute bottom-0 left-0 h-1 w-full bg-ghee-400" />}
+        {advancing && currentReady && <div key={slide} className="animate-slide-progress absolute bottom-0 left-0 h-1 w-full bg-ghee-400" />}
       </div>
       <div className="mt-3 grid grid-cols-7 gap-1.5 sm:gap-2">
         {photos.map((photo, i) => (
-          <button key={photo.src} onClick={() => choose(i)} aria-pressed={slide === i}
+          <button key={i} onClick={() => choose(i)} aria-pressed={slide === i}
             className="overflow-hidden rounded-lg border-2 border-white opacity-75 hover:opacity-100 aria-pressed:border-maroon-600 aria-pressed:opacity-100 sm:rounded-xl">
-            <img loading="lazy" fetchPriority="low" src={photo.src} alt={photo.caption} className="h-11 w-full object-cover sm:h-16" />
+            <ResponsivePhoto fetchPriority="low" src={photo.src} alt={photo.caption}
+              sizes="(min-width: 1024px) 76px, (min-width: 640px) 13vw, 12vw"
+              className="h-11 w-full object-cover sm:h-16" />
           </button>
         ))}
       </div>

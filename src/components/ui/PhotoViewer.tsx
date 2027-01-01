@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { COPY, Language } from '../../data/khanavaliContent';
+import { ResponsivePhoto } from './ResponsivePhoto';
 
 export interface Photo {
   src: string;
@@ -44,7 +45,9 @@ export function PhotoViewer({ photos, start, lang, onClose }: ViewerProps) {
       className="animate-scale-in w-[94vw] max-w-4xl overflow-auto rounded-2xl bg-cream-50 text-ink-900 shadow-2xl backdrop:bg-black/80"
     >
       <div>
-        <img src={photo.src} alt={photo.caption} className="h-[min(68dvh,65vw)] w-full bg-black object-contain" />
+        <ResponsivePhoto src={photo.src} alt={photo.caption} preview loading="eager"
+          sizes="(min-width: 954px) 896px, 94vw"
+          className="h-[min(68dvh,65vw)] w-full bg-black object-contain" />
         <div className="flex items-center gap-2 p-3 sm:gap-4">
           {photos.length > 1 && (
             <>

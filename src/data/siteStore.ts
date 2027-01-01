@@ -1,4 +1,4 @@
-import { ADMIN_EMAIL, isSupabaseConfigured, supabase } from '../lib/supabase';
+import { ADMIN_EMAIL, getSupabase } from '../lib/supabase';
 import {
   COPY,
   FULL_MEAL_ITEMS,
@@ -161,7 +161,9 @@ export function pruneExpiredOffers(offers: DynamicOffer[]): {
 export async function loadSiteData(): Promise<SiteData> {
   const fallback = getDefaultSiteData();
 
-  if (isSupabaseConfigured && supabase) {
+  // If the optional SDK chunk is offline, keep the same cached photos as the first paint.
+  const supabase = await getSupabase()?.catch(() => null);
+  if (supabase) {
     try {
       const [menuRes, catRes, offerRes, setRes] = await Promise.all([
         supabase.from('sdb_menu_items').select('*').order('sort_order', { ascending: true }),
@@ -263,7 +265,8 @@ export async function saveSiteData(data: SiteData): Promise<void> {
 
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleanData));
 
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     // Sync Settings
     await supabase.from('sdb_site_settings').upsert({
       id: 'main',
@@ -345,7 +348,8 @@ export async function saveSiteData(data: SiteData): Promise<void> {
 }
 
 export async function deleteStoragePhotoByUrl(photoUrl?: string): Promise<void> {
-  if (!photoUrl || !isSupabaseConfigured || !supabase) return;
+  const supabase = await getSupabase();
+  if (!photoUrl || !supabase) return;
   const marker = '/storage/v1/object/public/sdb-media/';
   const idx = photoUrl.indexOf(marker);
   if (idx === -1) return;
@@ -356,19 +360,22 @@ export async function deleteStoragePhotoByUrl(photoUrl?: string): Promise<void> 
 }
 
 export async function deleteOfferFromBackend(offerId: string): Promise<void> {
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     await supabase.from('sdb_offers').delete().eq('id', offerId);
   }
 }
 
 export async function deleteMenuItemFromBackend(itemId: string): Promise<void> {
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     await supabase.from('sdb_menu_items').delete().eq('id', itemId);
   }
 }
 
 export async function deleteCateringFromBackend(slotId: string): Promise<void> {
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     await supabase.from('sdb_catering_photos').delete().eq('id', slotId);
   }
 }
@@ -406,7 +413,8 @@ export async function uploadPhotoFile(file: File, folder: string): Promise<strin
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error('Image must be smaller than 5 MB.');
   }
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error } = await supabase.storage.from('sdb-media').upload(path, file, {
@@ -437,7 +445,11 @@ export async function signInAdmin(
     return { ok: false, error: `Access denied. Only ${ADMIN_EMAIL} is authorized.` };
   }
 
-  if (isSupabaseConfigured && supabase) {
+  const connection = getSupabase();
+  if (connection) {
+    // A failed SDK download must not switch cloud authentication to local mode.
+    const supabase = await connection.catch(() => null);
+    if (!supabase) return { ok: false };
     const { error } = await supabase.auth.signInWithPassword({
       email: normalized,
       password,
@@ -458,7 +470,10 @@ export async function signInAdmin(
 }
 
 export async function checkAdminSession(): Promise<boolean> {
-  if (isSupabaseConfigured && supabase) {
+  const connection = getSupabase();
+  if (connection) {
+    const supabase = await connection.catch(() => null);
+    if (!supabase) return false;
     const { data } = await supabase.auth.getSession();
     return data.session?.user?.email?.toLowerCase() === ADMIN_EMAIL;
   }
@@ -467,7 +482,8 @@ export async function checkAdminSession(): Promise<boolean> {
 
 export async function signOutAdmin(): Promise<void> {
   sessionStorage.removeItem('sdb_local_admin_auth');
-  if (isSupabaseConfigured && supabase) {
+  const supabase = await getSupabase();
+  if (supabase) {
     await supabase.auth.signOut();
   }
 }

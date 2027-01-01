@@ -37,6 +37,7 @@ import {
   Language,
 } from '../../data/khanavaliContent';
 import { MealShowcase } from '../ui/MealShowcase';
+import { heroSizes, ResponsivePhoto } from '../ui/ResponsivePhoto';
 import { Photo, PhotoViewer } from '../ui/PhotoViewer';
 import { InquiryForm } from './InquiryForm';
 import { DEFAULT_FULL_MEAL_PHOTO, getMenuSection, SiteData } from '../../data/siteStore';
@@ -166,7 +167,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
     <div className="min-h-screen bg-cream-100 pb-16 text-ink-900 sm:pb-0">
       <div aria-hidden="true" className="site-intro pointer-events-none fixed inset-0 z-[60] grid place-content-center justify-items-center gap-4 bg-cream-100">
         <div className="relative rounded-full bg-white p-2 shadow-lg">
-          <img src="/images/logo.jpg?v=3" alt="" className="h-24 w-24 rounded-full object-cover" />
+          <img src="/favicon.jpg?v=3" alt="" className="h-24 w-24 rounded-full object-cover" />
           <span className="absolute inset-0 animate-spin rounded-full border-2 border-ghee-500/25 border-t-ghee-500 border-r-ghee-500" />
         </div>
         <span className="font-serif text-2xl font-bold text-leaf-800">{t.brandShort}</span>
@@ -190,7 +191,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <a href="#home" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 sm:gap-3">
             <img
-              src="/images/logo.jpg?v=3"
+              src="/favicon.jpg?v=3"
               alt="SDB Khanavali Logo"
               className="h-10 w-10 shrink-0 rounded-full sm:h-11 sm:w-11 border-2 border-ghee-500/60 object-cover shadow-sm"
             />
@@ -338,8 +339,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                       }
                       className="overflow-hidden border-b border-white/15 bg-black/25"
                     >
-                      <img
+                      <ResponsivePhoto
                         src={offer.photoUrl}
+                        sizes="(min-width: 1280px) 394px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                         alt={lang === 'en' ? offer.titleEn : offer.titleKn}
                         className="aspect-[16/9] w-full object-contain transition duration-300 hover:scale-[1.03]"
                       />
@@ -393,8 +395,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               onClick={() => setLightboxImg({ src: mealPhoto, caption: t.fullMealTitle })}
               className="group self-center overflow-hidden rounded-3xl border-4 border-white/25 shadow-xl lg:col-span-5"
             >
-              <img
+              <ResponsivePhoto
                 src={mealPhoto}
+                sizes={heroSizes}
                 onError={() => setFailedMealPhoto(requestedPhoto)}
                 alt={t.fullMealTitle}
                 loading="lazy"
@@ -459,7 +462,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                           onClick={() => setLightboxImg({ src: item.photoUrl, caption: name })}
                           className="overflow-hidden rounded-xl"
                         >
-                          <img src={item.photoUrl} alt={name} loading="lazy" className="h-20 w-20 object-cover" />
+                          <ResponsivePhoto src={item.photoUrl} alt={name} sizes="80px" width={80} height={80}
+                            className="h-20 w-20 object-cover" />
                         </button>
                       ) : (
                         <div className="grid h-20 w-20 place-items-center rounded-xl bg-leaf-100 text-leaf-800">
@@ -506,7 +510,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 </a>
               </div>
             </div>
-            <img src="/images/catering-meal.jpg" alt={t.heroTitle} loading="lazy"
+            <ResponsivePhoto src="/images/catering-meal.jpg" alt={t.heroTitle}
+              sizes="(min-width: 1280px) 608px, (min-width: 1024px) calc(50vw - 32px), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
               className="aspect-[16/9] h-full w-full object-cover lg:aspect-[4/3]" />
           </div>
 
@@ -532,7 +537,8 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {cateringPhotos.map((photo, start) => (
                   <button key={photo.src} onClick={() => setViewer({ photos: cateringPhotos, start })}>
-                    <img src={photo.src} alt={photo.caption} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                    <ResponsivePhoto src={photo.src} alt={photo.caption} sizes="(min-width: 1280px) 395px, (min-width: 640px) 33vw, 100vw"
+                      className="aspect-[4/3] w-full rounded-xl object-cover" />
                   </button>
                 ))}
               </div>
@@ -579,9 +585,10 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
                 className="group overflow-hidden rounded-2xl border border-ink-900/10 bg-white text-left shadow-sm transition hover:shadow-lg"
               >
                 <div className="overflow-hidden">
-                  <img
+                  <ResponsivePhoto
                     src={photo.src}
                     alt=""
+                    sizes="(min-width: 1280px) 393px, (min-width: 1024px) calc((100vw - 96px) / 3), (min-width: 640px) calc(50vw - 32px), calc(100vw - 32px)"
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
                   />
@@ -633,8 +640,9 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border-4 border-white shadow-xl">
-              <img
+              <ResponsivePhoto
                 src="/images/reception.jpg"
+                sizes="(min-width: 1280px) 476px, (min-width: 1024px) 40vw, (min-width: 640px) calc(100vw - 56px), calc(100vw - 40px)"
                 alt="SDB Khanavali Reception & Heritage Frames"
                 loading="lazy"
                 className="h-80 w-full object-cover"
@@ -864,7 +872,7 @@ export const KhanavaliWebsite: React.FC<KhanavaliWebsiteProps> = ({
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <div className="flex items-center gap-3">
             <img
-              src="/images/logo.jpg?v=3"
+              src="/favicon.jpg?v=3"
               alt="SDB Khanavali"
               className="h-10 w-10 rounded-full border border-ghee-400/60 object-cover"
             />
